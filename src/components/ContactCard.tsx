@@ -6,7 +6,6 @@ export function ContactCard() {
   return (
     <section className="contact-card" aria-label="Contacto con Cato">
       <div>
-        <span className="eyebrow">ESTAMOS DEL OTRO LADO</span>
         <h2>Hablemos.</h2>
         <p>Para consultas, soporte, reportes de contenido o solicitudes sobre tus datos personales, escribinos por email.</p>
       </div>

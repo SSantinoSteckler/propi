@@ -50,7 +50,6 @@ export default function Analytics() {
   return (
     <>
       <PageHeading
-        eyebrow="APRENDÉ DE CADA VISITA"
         title="Estadísticas"
         description="Una mirada simple a lo que despierta interés."
         action={

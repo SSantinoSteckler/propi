@@ -165,7 +165,6 @@ export default function ProfileEditor({
             </div>
           </div>
           <div className="onboarding-intro">
-            <span className="eyebrow">TU VIDRIERA EMPIEZA ACÁ</span>
             <h1>Tu catálogo, paso a paso.</h1>
             <p>Prepará tu tienda para compartirla con tus clientes.</p>
           </div>

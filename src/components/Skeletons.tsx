@@ -74,8 +74,7 @@ const ChartShape = () => (
   <div className="panel sk-stack"><Sk w={150} h={18} /><Sk w={110} h={10} /><div className="sk-chart">{bars.map((height, i) => <Sk key={i} h={`${height}%`} r="5px 5px 0 0" />)}</div></div>
 );
 const ProductShape = () => (
-  <div className="sk-stack"><Sk w={130} h={11} /><Sk w="min(440px, 80%)" h={34} /><Sk w={190} h={11} /><Sk h="min(480px, 60vw)" r={14} />
-    <div className="property-detail-columns"><div className="sk-stack"><Sk w={210} h={22} /><Sk h={12} /><Sk w="94%" h={12} /><Sk w="62%" h={12} /></div><Sk h={230} r={12} /></div></div>
+  <div className="product-layout"><Sk h="min(560px, 90vw)" r={24} /><div className="sk-stack"><Sk w={130} h={12} /><Sk w="86%" h={38} /><Sk w={150} h={28} /><Sk w={230} h={48} r={24} /><Sk h={12} /><Sk w="94%" h={12} /><Sk w="62%" h={12} /></div></div>
 );
 
 export const RowsSkeleton = () => <SkeletonGroup label="Cargando tus productos…"><RowsShape /></SkeletonGroup>;

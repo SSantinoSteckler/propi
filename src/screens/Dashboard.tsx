@@ -68,7 +68,6 @@ export default function Dashboard() {
   return (
     <>
       <PageHeading
-        eyebrow="SOBRE TU ESCRITORIO"
         title={p.isLoading ? <>Hola, <Sk inline w={96} h={26} /></> : `Hola${p.data?.first_name ? `, ${p.data.first_name}` : ""}.`}
         description="Tu catálogo, las consultas y lo que sigue. Todo a mano."
         action={

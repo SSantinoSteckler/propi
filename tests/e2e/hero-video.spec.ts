@@ -18,7 +18,7 @@ test("la portada sin video se conserva utilizable en ambas paletas", async ({ pa
   await page.goto("/");
   const hero = page.getByRole("heading", { name: /Vendé tecnología/ });
   await expect(hero).toBeVisible();
-  await expect(page.locator(".tech-device")).toBeVisible();
+  await expect(page.locator(".phone")).toBeVisible();
   await page.getByRole("button", { name: "Activar modo oscuro" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(hero).toBeVisible();

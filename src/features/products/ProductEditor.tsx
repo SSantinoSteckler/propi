@@ -116,7 +116,7 @@ export default function ProductEditor() {
   if (query.isError) return <ErrorBox error={query.error} />;
   return <>
     <Link className="back-link" href="/dashboard/productos"><ArrowLeft size={15} /> Mis productos</Link>
-    <PageHeading eyebrow="TU CATÁLOGO" title={editing ? "Editar producto" : "Agregar producto"}
+    <PageHeading title={editing ? "Editar producto" : "Agregar producto"}
       description="Mostrá precio, estado y detalles claros. Guardá primero para subir las fotos." />
     {query.isLoading ? <FormSkeleton label="Cargando el producto…" fields={6} /> : <form className="form-panel product-editor" onSubmit={handleSubmit(submit, () => toast.error("Revisá los campos marcados."))} noValidate>
       <section><h2>Información principal</h2>

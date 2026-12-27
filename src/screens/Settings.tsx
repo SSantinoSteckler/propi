@@ -34,7 +34,7 @@ export default function Settings() {
       </section>
       <section className="form-panel settings-plan">
         <div>
-        <span className="eyebrow">TU PLAN ACTUAL</span>
+        <span className="eyebrow">Tu plan actual</span>
         <h2>
           {plan.isLoading
             ? <Sk inline w={72} h={20} />

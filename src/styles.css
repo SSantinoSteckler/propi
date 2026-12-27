@@ -1,77 +1,75 @@
 @import "tailwindcss";
 @theme {
-  --font-sans: "Inter", sans-serif;
+  --font-sans: var(--font-host), system-ui, sans-serif;
   --color-brand: var(--action);
 }
 :root {
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-host), system-ui, sans-serif;
   color-scheme: light;
   color: var(--text);
   background: var(--paper);
   font-synthesis: none;
-  --paper: #f5f7fa;
-  --surface-deep: #e6ebf2;
+  --paper: #f5f5f7;
+  --surface-deep: #e8e8ed;
   --surface: #ffffff;
-  --surface-soft: #edf2f8;
-  --surface-raised: #dce5ef;
-  --skeleton: #dfe7f0;
+  --surface-soft: #ededf1;
+  --surface-raised: #dedee4;
+  --skeleton: #e1e1e7;
   --logo-tile: #203859;
-  --text: #17243a;
-  --muted: #5e6d80;
-  --line: #d7e0ea;
-  --control-line: #8999ab;
-  --soft: #edf2f8;
-  --brand: #203859;
-  --accent-fill: #42658e;
-  --clay: #dc7c44;
-  --danger: #a44135;
-  --danger-surface: #fff0eb;
-  --danger-line: #d99a8d;
-  --shadow: #192a1c14;
-  --ambient-line: #7a897829;
-  --ambient-ring: #6f8b4905;
-  --action-hover-mix: #10243c;
-  --heading: "Inter", sans-serif;
-  --editorial: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --text: #111114;
+  --muted: #62626a;
+  --line: #e0e0e6;
+  --control-line: #8b8b95;
+  --soft: #ededf1;
+  --brand: #111114;
+  --accent-fill: #0a66e0;
+  --clay: #62626a;
+  --danger: #b3261e;
+  --danger-surface: #fdeeec;
+  --danger-line: #e5b1ac;
+  --shadow: #0000000f;
+  --ambient-line: transparent;
+  --ambient-ring: transparent;
+  --action-hover-mix: #ffffff;
+  --heading: var(--font-host), system-ui, sans-serif;
+  --editorial: var(--font-host), system-ui, sans-serif;
 }
 :root, .portfolio-page {
   --accent-text: var(--brand);
   --action: var(--brand);
-  --on-action: #fffdf7;
+  --on-action: #ffffff;
 }
 .portfolio-page {
-  --accent-text: color-mix(in srgb, var(--brand) 35%, #10241a 65%);
+  --accent-text: color-mix(in srgb, var(--brand) 40%, #0e0e11 60%);
   --action: var(--accent-text);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #0d141f;
-  --surface-deep: #090f18;
-  --surface: #141d2a;
-  --surface-soft: #1c2737;
-  --surface-raised: #283649;
-  --skeleton: #243145;
+  --paper: #0b0b0d;
+  --surface-deep: #050506;
+  --surface: #161619;
+  --surface-soft: #1f1f23;
+  --surface-raised: #2c2c32;
+  --skeleton: #26262b;
   --logo-tile: #2a62a3;
-  --text: #e8eef6;
-  --muted: #a5b3c5;
-  --line: #28364a;
-  --control-line: #63778f;
-  --soft: #1c2737;
-  --brand: #8abfff;
-  --accent-fill: #78bcff;
-  --clay: #f0b072;
-  --danger: #f1b3a5;
-  --danger-surface: #33222a;
-  --danger-line: #7a4a4c;
-  --shadow: #00000030;
-  --ambient-line: #8abfff29;
-  --ambient-ring: #00000020;
-  --action-hover-mix: #ffffff;
+  --text: #f5f5f7;
+  --muted: #a2a2ab;
+  --line: #2a2a30;
+  --control-line: #6f6f7a;
+  --soft: #1f1f23;
+  --brand: #f5f5f7;
+  --accent-fill: #5ba4ff;
+  --clay: #a2a2ab;
+  --danger: #ffb4ab;
+  --danger-surface: #2d1a1a;
+  --danger-line: #6d3a38;
+  --shadow: #00000055;
+  --action-hover-mix: #0b0b0d;
 }
 :root[data-theme="dark"], :root[data-theme="dark"] .portfolio-page {
-  --accent-text: color-mix(in srgb, var(--brand) 45%, #d2e9ff 55%);
-  --action: color-mix(in srgb, var(--brand) 50%, #b8dcff 50%);
-  --on-action: #0d1b2e;
+  --accent-text: color-mix(in srgb, var(--brand) 18%, #f5f5f7 82%);
+  --action: var(--accent-text);
+  --on-action: #111114;
 }
 * {
   box-sizing: border-box;
@@ -156,7 +154,7 @@ svg {
 }
 small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .container {
@@ -174,7 +172,7 @@ small {
   border-radius: 8px;
   background: var(--action);
   color: var(--on-action);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.5;
   transition:
@@ -214,7 +212,7 @@ small {
 }
 .btn-small {
   min-height: 37px;
-  font-size: 12px;
+  font-size: 14px;
   padding: 8px 13px;
   border-radius: 7px;
 }
@@ -223,7 +221,7 @@ small {
   align-items: center;
   gap: 9px;
   color: var(--accent-text);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
 }
 .text-link:hover {
@@ -277,7 +275,7 @@ small {
 .eyebrow {
   display: block;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.5px;
   line-height: 1.7;
@@ -298,7 +296,7 @@ small {
   display: flex;
   gap: 31px;
   margin-left: 80px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 .nav-links a:hover {
@@ -310,7 +308,7 @@ small {
   gap: 24px;
 }
 .login-link {
-  font-size: 12px;
+  font-size: 14px;
 }
 .mobile-menu {
   display: none;
@@ -366,7 +364,7 @@ small {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   background: var(--surface-soft);
   padding: 7px 12px;
@@ -395,7 +393,7 @@ small {
   line-height: 1.08;
 }
 .hero-copy > p {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.9;
   max-width: 385px;
   margin-top: 25px;
@@ -410,7 +408,7 @@ small {
   display: flex;
   gap: 23px;
   margin-top: 22px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .hero-checks span {
@@ -445,7 +443,7 @@ small {
   background: var(--paper);
   color: var(--clay);
   font-family: var(--editorial);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 .preview-browser {
@@ -466,7 +464,7 @@ small {
   align-items: center;
   justify-content: space-between;
   padding: 0 12px;
-  font-size: 8px;
+  font-size: 12px;
   color: var(--muted);
 }
 .browser-bar > div:nth-child(2) {
@@ -508,7 +506,7 @@ small {
   bottom: 13px;
   color: white;
   letter-spacing: 2px;
-  font-size: 7px;
+  font-size: 12px;
 }
 .preview-profile {
   display: flex;
@@ -526,21 +524,21 @@ small {
   margin-top: -36px;
 }
 .preview-profile h3 {
-  font-size: 14px;
+  font-size: 15px;
   letter-spacing: -0.3px;
 }
 .preview-profile p {
-  font-size: 8px;
+  font-size: 12px;
 }
 .mini-spark {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .preview-contact {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 8px;
+  font-size: 12px;
   background: var(--action);
   border-radius: 4px;
   color: var(--on-action);
@@ -548,7 +546,7 @@ small {
   margin-left: auto;
 }
 .preview-bio {
-  font-size: 9px;
+  font-size: 12px;
   margin: 8px 22px 18px;
 }
 .preview-list-head {
@@ -559,14 +557,14 @@ small {
 }
 .preview-list-head strong {
   font-family: var(--heading);
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: -0.4px;
 }
 .preview-list-head span {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 7px;
+  font-size: 12px;
   color: var(--muted);
 }
 .preview-cards {
@@ -582,7 +580,7 @@ small {
   height: 126px;
 }
 .preview-cards .property-badge {
-  font-size: 7px;
+  font-size: 12px;
   left: 8px;
   top: 8px;
   padding: 3px 6px;
@@ -594,18 +592,18 @@ small {
   padding: 11px;
 }
 .preview-cards .property-price {
-  font-size: 13px;
+  font-size: 15px;
   margin-bottom: 5px;
 }
 .preview-cards .property-info h3 {
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.5;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .preview-cards .property-location {
-  font-size: 8px;
+  font-size: 12px;
   margin-top: 5px;
   gap: 3px;
 }
@@ -613,7 +611,7 @@ small {
   width: 9px;
 }
 .preview-cards .property-features {
-  font-size: 7px;
+  font-size: 12px;
   gap: 8px;
   padding-top: 9px;
   margin-top: 9px;
@@ -623,7 +621,7 @@ small {
 }
 .preview-disclaimer {
   text-align: center;
-  font-size: 7px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 10px;
 }
@@ -643,10 +641,10 @@ small {
 }
 .float-link strong {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
 }
 .float-link small {
-  font-size: 9px;
+  font-size: 12px;
   display: block;
   margin-top: 3px;
 }
@@ -659,7 +657,7 @@ small {
   bottom: -18px;
   right: 10px;
   font-family: var(--editorial);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--clay);
 }
@@ -685,7 +683,7 @@ small {
   padding-bottom: 25px;
 }
 .value-strip .container > span {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   line-height: 1.8;
 }
@@ -697,7 +695,7 @@ small {
   display: flex;
   gap: 10px;
   align-items: center;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .value-strip svg {
@@ -724,7 +722,7 @@ small {
 }
 .section-heading > p,
 .section-heading > div > p {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.9;
   margin-bottom: 4px;
 }
@@ -758,7 +756,7 @@ small {
   font-weight: 600;
 }
 .step p {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.9;
 }
 .features-section {
@@ -773,7 +771,7 @@ small {
 }
 .center-heading > p {
   margin-top: 17px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .feature-grid {
   display: grid;
@@ -799,7 +797,7 @@ small {
   margin: 0 0 12px;
 }
 .feature-text > p {
-  font-size: 12px;
+  font-size: 14px;
   max-width: 310px;
 }
 .feature-text .text-link {
@@ -814,7 +812,7 @@ small {
   box-shadow: 0 13px 30px var(--shadow);
 }
 .collection-preview .eyebrow {
-  font-size: 8px;
+  font-size: 12px;
   margin-bottom: 8px;
 }
 .collection-preview h4 {
@@ -822,7 +820,7 @@ small {
   letter-spacing: -0.7px;
 }
 .collection-preview p {
-  font-size: 9px;
+  font-size: 12px;
   margin-top: 6px;
 }
 .collection-preview > div {
@@ -845,7 +843,7 @@ small {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
 }
 .fake-url > svg:last-child {
@@ -865,13 +863,13 @@ small {
   line-height: 1.3;
 }
 .feature-small > p {
-  font-size: 12px;
+  font-size: 14px;
   max-width: 375px;
 }
 .feature-small > small {
   display: block;
   text-align: right;
-  font-size: 9px;
+  font-size: 12px;
   margin-top: 7px;
 }
 .mini-chart {
@@ -902,7 +900,7 @@ small {
   margin-top: 34px;
   padding: 25px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.8;
 }
 .card-grid {
@@ -942,7 +940,7 @@ small {
   position: absolute;
   top: 15px;
   left: 15px;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 500;
   padding: 5px 10px;
   border-radius: 5px;
@@ -975,13 +973,13 @@ small {
 .property-type {
   display: block;
   margin-bottom: 7px;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--clay);
 }
-.preview-cards .property-type { font-size: 7px; margin-bottom: 4px; }
+.preview-cards .property-type { font-size: 12px; margin-bottom: 4px; }
 .property-showcase .section-heading h2 {
   font-family: var(--editorial);
   font-weight: 600;
@@ -990,10 +988,10 @@ small {
 .property-price small {
   font-weight: 400;
   letter-spacing: 0;
-  font-size: 10px;
+  font-size: 12px;
 }
 .property-info > h3 {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 550;
   line-height: 1.5;
   letter-spacing: -0.2px;
@@ -1002,7 +1000,7 @@ small {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   margin-top: 8px;
 }
@@ -1013,7 +1011,7 @@ small {
   display: flex;
   align-items: center;
   gap: 18px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .property-features span {
@@ -1026,7 +1024,7 @@ small {
 }
 .demo-caption {
   text-align: center;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 23px;
 }
@@ -1057,7 +1055,7 @@ small {
 }
 .plan .eyebrow {
   margin-bottom: 12px;
-  font-size: 9px;
+  font-size: 12px;
 }
 .plan-price {
   font-family: var(--heading);
@@ -1067,14 +1065,14 @@ small {
   margin-top: 24px;
 }
 .plan-price > span {
-  font-family: "Inter", sans-serif;
-  font-size: 11px;
+  font-family: inherit;
+  font-size: 13px;
   letter-spacing: 0;
   color: var(--muted);
   font-weight: 400;
 }
 .plan > p {
-  font-size: 11px;
+  font-size: 13px;
   margin: 8px 0 24px;
 }
 .plan > .btn {
@@ -1092,7 +1090,7 @@ small {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .plan li svg {
@@ -1114,7 +1112,7 @@ small {
   background: var(--action);
   color: var(--on-action);
   padding: 6px 11px;
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1px;
 }
 .pro-price {
@@ -1128,7 +1126,7 @@ small {
   gap: 70px;
 }
 .faq-section > div > p {
-  font-size: 12px;
+  font-size: 14px;
   margin-top: 17px;
 }
 .faq-list details {
@@ -1144,7 +1142,7 @@ small {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   list-style: none;
 }
@@ -1158,7 +1156,7 @@ small {
   transform: rotate(45deg);
 }
 .faq-list details > p {
-  font-size: 12px;
+  font-size: 14px;
   padding-top: 15px;
   max-width: 500px;
 }
@@ -1237,7 +1235,7 @@ small {
 }
 .final-cta .eyebrow {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 12px;
 }
 .final-cta h2 {
   font-size: 30px;
@@ -1273,7 +1271,7 @@ small {
 }
 .contact-card p {
   max-width: 520px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.8;
 }
 .contact-email {
@@ -1284,7 +1282,7 @@ small {
   min-width: 0;
   max-width: 100%;
   color: var(--accent-text);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
 }
 .contact-email span {
@@ -1311,14 +1309,14 @@ small {
   font-size: 26px;
 }
 .footer p {
-  font-size: 10px;
+  font-size: 12px;
   margin-top: 10px;
 }
 .footer > div:last-child {
   display: flex;
   align-items: center;
   gap: 26px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .footer > div > span {
@@ -1332,13 +1330,13 @@ small {
   place-items: center;
   background: linear-gradient(135deg, var(--surface-soft), var(--surface-soft));
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
 }
 .back-link {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   margin-bottom: 25px;
   width: fit-content;
@@ -1358,11 +1356,11 @@ small {
   font-weight: 600;
 }
 .page-heading p {
-  font-size: 13px;
+  font-size: 15px;
   margin-top: 11px;
 }
 .page-heading .eyebrow {
-  font-size: 9px;
+  font-size: 12px;
   margin-bottom: 12px;
 }
 .page {
@@ -1385,7 +1383,7 @@ small {
 }
 .empty > p {
   max-width: 350px;
-  font-size: 13px;
+  font-size: 15px;
   margin: 12px 0 22px;
 }
 .notice {
@@ -1393,7 +1391,7 @@ small {
   align-items: center;
   gap: 15px;
   padding: 16px 19px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--muted);
   background: var(--surface-soft);
@@ -1409,7 +1407,7 @@ small {
 .field-error {
   display: block;
   color: var(--danger);
-  font-size: 11px;
+  font-size: 13px;
   margin-top: 2px;
 }
 .spin {
@@ -1427,7 +1425,7 @@ label {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   font-weight: 500;
   margin-bottom: 20px;
@@ -1441,7 +1439,7 @@ textarea {
   background: var(--surface);
   border: 1px solid var(--control-line);
   border-radius: 7px;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.5;
   transition: border 0.15s;
 }
@@ -1482,7 +1480,7 @@ input[type="color"] {
   gap: 0 22px;
 }
 .form-note {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.8;
   margin: -4px 0 22px;
 }
@@ -1509,7 +1507,7 @@ input[type="color"] {
   margin-bottom: 16px;
 }
 .form-panel section > p {
-  font-size: 12px;
+  font-size: 14px;
   margin: -4px 0 25px;
 }
 .form-footer {
@@ -1553,29 +1551,29 @@ input[type="color"] {
   font-weight: 600;
 }
 .auth-form > .eyebrow {
-  font-size: 9px;
+  font-size: 12px;
   margin-bottom: 13px;
 }
 .auth-form > p {
-  font-size: 13px;
+  font-size: 15px;
   margin: 18px 0 29px;
 }
 .auth-form form > .btn {
   width: 100%;
 }
 .auth-form .auth-switch {
-  font-size: 12px;
+  font-size: 14px;
   text-align: center;
   margin: 25px 0 0;
 }
 .auth-main > small {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .form-link {
   display: block;
   text-align: center;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   margin-top: 20px;
 }
@@ -1618,7 +1616,7 @@ input[type="color"] {
   font-weight: 600;
 }
 .auth-aside p {
-  font-size: 13px;
+  font-size: 15px;
   margin-top: 25px;
   max-width: 320px;
 }
@@ -1632,7 +1630,7 @@ input[type="color"] {
   gap: 12px;
   align-items: center;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .auth-benefits svg {
   width: 17px;
@@ -1648,12 +1646,12 @@ input[type="color"] {
   margin: auto auto 17px;
 }
 .success-panel p {
-  font-size: 13px;
+  font-size: 15px;
   margin: 15px 0;
 }
 .success-panel a {
   text-decoration: underline;
-  font-size: 12px;
+  font-size: 14px;
 }
 .onboarding {
   max-width: 850px;
@@ -1666,7 +1664,7 @@ input[type="color"] {
   padding: 30px 0;
 }
 .onboarding-actions > a {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 .onboarding-intro {
@@ -1678,7 +1676,7 @@ input[type="color"] {
   font-weight: 600;
 }
 .onboarding-intro p {
-  font-size: 13px;
+  font-size: 15px;
   margin-top: 15px;
 }
 .stepper {
@@ -1693,7 +1691,7 @@ input[type="color"] {
   align-items: center;
   background: transparent;
   border: 0;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .stepper button > span {
@@ -1732,7 +1730,7 @@ input[type="color"] {
 }
 .upload-avatar small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   margin-top: 5px;
 }
 .upload-avatar input,
@@ -1751,7 +1749,7 @@ input[type="color"] {
   padding: 15px;
   border-radius: 7px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   margin-bottom: 25px;
   word-break: break-all;
 }
@@ -1779,7 +1777,7 @@ input[type="color"] {
   font-size: 20px;
 }
 .publication-panel p {
-  font-size: 12px;
+  font-size: 14px;
   max-width: 360px;
 }
 .dashboard-layout {
@@ -1807,7 +1805,7 @@ input[type="color"] {
   margin: 0 12px;
 }
 .sidebar-label {
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1.5px;
   color: var(--muted);
   margin: 49px 12px 17px;
@@ -1824,7 +1822,7 @@ input[type="color"] {
   gap: 13px;
   padding: 12px 15px;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 .sidebar nav a:hover {
@@ -1856,12 +1854,12 @@ input[type="color"] {
   margin-right: 8px;
 }
 .plan-notice > strong {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--muted);
 }
 .plan-notice p {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.8;
   margin: 10px 0 13px;
 }
@@ -1869,14 +1867,14 @@ input[type="color"] {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--muted);
 }
 .logout {
   border: 0;
   background: none;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   display: flex;
   align-items: center;
@@ -1901,7 +1899,7 @@ input[type="color"] {
   gap: 12px;
 }
 .dashboard-topbar > span {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .workspace-location > span { margin: 0 9px; color: var(--muted); }
@@ -1915,7 +1913,7 @@ input[type="color"] {
   display: flex;
   gap: 7px;
   align-items: center;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .user-avatar {
@@ -1926,7 +1924,7 @@ input[type="color"] {
   border-radius: 50%;
   background: var(--surface-soft);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   flex-shrink: 0;
   overflow: hidden;
   box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px var(--line);
@@ -1942,7 +1940,7 @@ input[type="color"] {
 .dashboard-footer {
   display: flex;
   justify-content: space-between;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   padding: 20px 40px;
   margin-top: auto;
@@ -1966,11 +1964,11 @@ input[type="color"] {
   background: var(--surface-soft);
 }
 .dashboard-welcome h3 {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
 }
 .dashboard-welcome p {
-  font-size: 11px;
+  font-size: 13px;
   margin-top: 7px;
 }
 .dashboard-welcome > .btn {
@@ -1998,7 +1996,7 @@ input[type="color"] {
   align-items: center;
 }
 .stat-card span {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .stat-card svg {
@@ -2015,11 +2013,11 @@ input[type="color"] {
   font-variant-numeric: tabular-nums;
 }
 .stat-card small {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
 }
 .metric-note {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin: 14px 0 25px;
 }
@@ -2033,7 +2031,7 @@ input[type="color"] {
   display: flex;
   gap: 10px;
   align-items: center;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   padding: 11px 14px;
   border: 1px solid var(--line);
@@ -2042,7 +2040,7 @@ input[type="color"] {
 }
 .quick-actions > span {
   margin-left: auto;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .dashboard-columns {
@@ -2063,7 +2061,7 @@ input[type="color"] {
   margin-bottom: 15px;
 }
 .panel > p {
-  font-size: 12px;
+  font-size: 14px;
 }
 .panel-heading {
   display: flex;
@@ -2081,7 +2079,7 @@ input[type="color"] {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .panel-heading > svg {
@@ -2094,10 +2092,10 @@ input[type="color"] {
   font-size: 16px;
 }
 .panel .empty p {
-  font-size: 11px;
+  font-size: 13px;
 }
 .panel .empty .btn {
-  font-size: 11px;
+  font-size: 13px;
 }
 .recent-list > a {
   display: flex;
@@ -2123,16 +2121,16 @@ input[type="color"] {
 }
 .recent-list strong {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
 }
 .recent-list small {
   display: block;
-  font-size: 9px;
+  font-size: 12px;
   margin-top: 5px;
 }
 .recent-list > a > span {
-  font-size: 11px;
+  font-size: 13px;
   white-space: nowrap;
   margin-left: auto;
 }
@@ -2144,15 +2142,15 @@ input[type="color"] {
   border-bottom: 1px solid var(--line);
 }
 .review-snippet p {
-  font-size: 11px;
+  font-size: 13px;
   margin: 9px 0;
 }
 .review-snippet small {
-  font-size: 9px;
+  font-size: 12px;
 }
 .stars {
   color: var(--clay);
-  font-size: 14px;
+  font-size: 15px;
   letter-spacing: 2px;
 }
 .list-toolbar {
@@ -2201,7 +2199,7 @@ input[type="color"] {
 }
 .status-badge {
   display: inline-flex;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   background: var(--surface-soft);
   border-radius: 4px;
@@ -2225,13 +2223,13 @@ input[type="color"] {
   font-size: 21px;
 }
 .manage-info > h3 {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
   line-height: 1.6;
   margin-top: 9px;
 }
 .manage-info > p {
-  font-size: 10px;
+  font-size: 12px;
   margin-top: 6px;
 }
 .manage-actions {
@@ -2252,7 +2250,7 @@ input[type="color"] {
   margin-bottom: 25px;
 }
 .editor-tabs > button {
-  font-size: 12px;
+  font-size: 14px;
   padding: 14px 20px;
   border: 0;
   background: transparent;
@@ -2280,11 +2278,11 @@ input[type="color"] {
   margin-bottom: 10px;
 }
 .upload-zone strong {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
 }
 .upload-zone span {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 4px;
 }
@@ -2307,11 +2305,11 @@ input[type="color"] {
   margin-bottom: 12px;
 }
 .image-manager label {
-  font-size: 10px;
+  font-size: 12px;
   margin: 0 12px 10px;
 }
 .image-manager input {
-  font-size: 11px;
+  font-size: 13px;
   padding: 7px;
 }
 .image-manager > div > div {
@@ -2329,7 +2327,7 @@ input[type="color"] {
   background: var(--surface);
   color: var(--muted);
   border-radius: 4px;
-  font-size: 9px;
+  font-size: 12px;
   padding: 4px 8px;
 }
 .property-save-bar {
@@ -2367,7 +2365,7 @@ input[type="color"] {
 }
 .collection-card > p {
   margin-bottom: 15px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .collection-card > .inline-actions {
   border-top: 1px solid var(--line);
@@ -2392,7 +2390,7 @@ input[type="color"] {
 .property-checklist > label small {
   display: block;
   margin-top: 5px;
-  font-size: 10px;
+  font-size: 12px;
 }
 .reorder-list {
   list-style: decimal;
@@ -2401,7 +2399,7 @@ input[type="color"] {
 }
 .reorder-list > li {
   padding: 8px 0;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   border-bottom: 1px solid var(--line);
 }
@@ -2417,7 +2415,7 @@ input[type="color"] {
   margin-top: 10px;
 }
 .review-panel p {
-  font-size: 13px;
+  font-size: 15px;
   margin: 20px 0;
 }
 .review-header {
@@ -2426,12 +2424,12 @@ input[type="color"] {
   gap: 15px;
 }
 .review-header strong {
-  font-size: 13px;
+  font-size: 15px;
 }
 .review-header small {
   display: block;
   margin-top: 7px;
-  font-size: 10px;
+  font-size: 12px;
 }
 .review-panel form {
   margin-top: 20px;
@@ -2444,14 +2442,14 @@ blockquote {
   background: var(--surface);
   margin: 20px 0;
   padding: 16px 20px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 blockquote p {
   margin: 8px 0 !important;
 }
 blockquote strong {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
 }
 .analytics-chart {
@@ -2476,12 +2474,12 @@ blockquote strong {
   border-radius: 4px 4px 0 0;
 }
 .analytics-chart span {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   min-height: 18px;
 }
 .analytics-chart small {
-  font-size: 8px;
+  font-size: 12px;
   margin-top: 7px;
 }
 .ranking {
@@ -2491,11 +2489,11 @@ blockquote strong {
 .ranking li {
   padding: 15px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 12px;
+  font-size: 14px;
 }
 .ranking strong {
   float: right;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   font-weight: 500;
 }
@@ -2509,7 +2507,7 @@ blockquote strong {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .demo-banner {
@@ -2521,7 +2519,7 @@ blockquote strong {
   background: var(--surface-soft);
   padding: 11px 20px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.3px;
 }
 .demo-banner > a {
@@ -2604,7 +2602,7 @@ blockquote strong {
   align-items: center;
 }
 .agent-intro > .eyebrow {
-  font-size: 8px;
+  font-size: 12px;
   margin-bottom: 14px;
 }
 .agent-intro h1 {
@@ -2617,11 +2615,11 @@ blockquote strong {
   display: flex;
   gap: 7px;
   align-items: center;
-  font-size: 12px;
+  font-size: 14px;
   margin: 16px 0 13px;
 }
 .professional {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.9;
   color: var(--muted);
   display: grid;
@@ -2629,7 +2627,7 @@ blockquote strong {
 }
 .agent-bio {
   max-width: 650px;
-  font-size: 13px;
+  font-size: 15px;
   margin-top: 23px;
   white-space: pre-line;
 }
@@ -2642,7 +2640,7 @@ blockquote strong {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .portfolio-catalog {
@@ -2656,7 +2654,7 @@ blockquote strong {
   font-weight: 550;
 }
 .portfolio-catalog .section-heading > span {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .portfolio-filter-bar {
@@ -2670,7 +2668,7 @@ blockquote strong {
   gap: 5px;
 }
 .segmented > button {
-  font-size: 11px;
+  font-size: 13px;
   background: transparent;
   color: var(--muted);
   border: 1px solid transparent;
@@ -2694,7 +2692,7 @@ blockquote strong {
 }
 .filters-panel > label {
   margin-bottom: 0;
-  font-size: 10px;
+  font-size: 12px;
 }
 .public-reviews {
   padding: 30px 0 50px;
@@ -2713,15 +2711,15 @@ blockquote strong {
   margin-bottom: 0;
 }
 .reviews-public-grid p {
-  font-size: 12px;
+  font-size: 14px;
   margin: 18px 0;
 }
 .reviews-public-grid strong {
-  font-size: 11px;
+  font-size: 13px;
 }
 .reviews-public-grid small {
   display: block;
-  font-size: 9px;
+  font-size: 12px;
   margin-top: 7px;
 }
 .public-contact {
@@ -2736,21 +2734,21 @@ blockquote strong {
   margin: 25px 0 65px;
 }
 .public-contact .eyebrow {
-  font-size: 8px;
+  font-size: 12px;
 }
 .public-contact h2 {
   font-size: 29px;
   font-weight: 550;
 }
 .public-contact p {
-  font-size: 12px;
+  font-size: 14px;
   margin-top: 13px;
 }
 .public-contact > .btn {
   white-space: nowrap;
 }
 .demo-contact {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .public-footer {
@@ -2759,13 +2757,13 @@ blockquote strong {
   align-items: center;
   border-top: 1px solid var(--line);
   padding: 35px 0;
-  font-size: 10px;
+  font-size: 12px;
 }
 .public-footer .logo {
   font-size: 25px;
 }
 .public-footer p {
-  font-size: 10px;
+  font-size: 12px;
 }
 .public-footer > a:last-child {
   color: var(--muted);
@@ -2781,7 +2779,7 @@ blockquote strong {
   margin-bottom: 30px;
 }
 .property-title-row .eyebrow {
-  font-size: 9px;
+  font-size: 12px;
   text-transform: uppercase;
   margin-bottom: 13px;
 }
@@ -2792,7 +2790,7 @@ blockquote strong {
 }
 .property-title-row .property-location {
   margin-top: 16px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .property-gallery {
   height: 520px;
@@ -2829,7 +2827,7 @@ blockquote strong {
   background: var(--surface-deep);
   border-radius: 5px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   padding: 7px 12px;
 }
 .gallery-thumbs {
@@ -2873,7 +2871,7 @@ blockquote strong {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .detail-features svg {
@@ -2889,7 +2887,7 @@ blockquote strong {
   margin-bottom: 22px;
 }
 .property-detail-columns section p {
-  font-size: 13px;
+  font-size: 15px;
 }
 .preserve-lines {
   white-space: pre-line;
@@ -2906,7 +2904,7 @@ blockquote strong {
   gap: 15px;
   padding: 14px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 11px;
+  font-size: 13px;
 }
 .details-grid dt {
   color: var(--muted);
@@ -2926,7 +2924,7 @@ blockquote strong {
   box-shadow: 0 10px 30px var(--shadow);
 }
 .property-contact-card > span {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .property-contact-card > h2 {
@@ -2950,14 +2948,14 @@ blockquote strong {
 .property-contact-card .btn {
   width: 100%;
   margin-top: 25px;
-  font-size: 11px;
+  font-size: 13px;
   padding-left: 12px;
   padding-right: 12px;
   gap: 7px;
 }
 .property-contact-card > small {
   display: block;
-  font-size: 9px;
+  font-size: 12px;
   text-align: center;
   margin-top: 20px;
   line-height: 1.9;
@@ -2974,11 +2972,11 @@ blockquote strong {
   font-weight: 550;
 }
 .collection-public-heading > p {
-  font-size: 14px;
+  font-size: 15px;
   margin: 20px 0;
 }
 .collection-public-heading small {
-  font-size: 11px;
+  font-size: 13px;
 }
 .public-form-page {
   max-width: 700px;
@@ -2996,7 +2994,7 @@ blockquote strong {
   line-height: 1.25;
 }
 .public-form-page .form-panel > p {
-  font-size: 13px;
+  font-size: 15px;
   margin: 20px 0 28px;
 }
 .public-form-page > small {
@@ -3028,7 +3026,7 @@ blockquote strong {
   margin: 35px 0 15px;
 }
 .legal-page p {
-  font-size: 13px;
+  font-size: 15px;
 }
 .not-found {
   max-width: 650px;
@@ -3079,7 +3077,7 @@ blockquote strong {
     gap: 9px;
   }
   .preview-profile h3 {
-    font-size: 12px;
+    font-size: 14px;
   }
   .float-link {
     left: -14px;
@@ -3167,15 +3165,15 @@ blockquote strong {
     letter-spacing: -3px;
   }
   .hero-copy > p {
-    font-size: 12px;
+    font-size: 14px;
     max-width: 300px;
   }
   .hero-actions > .btn {
-    font-size: 11px;
+    font-size: 13px;
     padding: 12px 15px;
   }
   .hero-actions > .text-link {
-    font-size: 11px;
+    font-size: 13px;
   }
   .hero-checks {
     flex-direction: column;
@@ -3190,14 +3188,14 @@ blockquote strong {
     margin-top: -30px;
   }
   .preview-profile h3 {
-    font-size: 10px;
+    font-size: 12px;
   }
   .preview-contact {
     font-size: 0;
     padding: 6px;
   }
   .preview-list-head strong {
-    font-size: 9px;
+    font-size: 12px;
   }
   .preview-cards .property-photo {
     height: 100px;
@@ -3206,14 +3204,14 @@ blockquote strong {
     padding: 8px;
   }
   .preview-cards .property-info h3 {
-    font-size: 8px;
+    font-size: 12px;
   }
   .preview-cards .property-price {
-    font-size: 11px;
+    font-size: 13px;
   }
   .preview-cards .property-features {
     gap: 6px;
-    font-size: 6px;
+    font-size: 12px;
   }
   .preview-cards .property-features span:last-child {
     display: none;
@@ -3224,37 +3222,37 @@ blockquote strong {
     gap: 8px;
   }
   .float-link strong {
-    font-size: 9px;
+    font-size: 12px;
   }
   .float-link small {
-    font-size: 8px;
+    font-size: 12px;
   }
   .float-link > svg {
     width: 14px;
   }
   .visual-caption {
-    font-size: 8px;
+    font-size: 12px;
   }
   .nav-links {
     gap: 18px;
-    font-size: 11px;
+    font-size: 13px;
     margin-left: 0;
   }
   .nav-actions {
     gap: 15px;
   }
   .nav-actions > .btn {
-    font-size: 10px;
+    font-size: 12px;
   }
   .value-strip > .container {
     gap: 20px;
   }
   .value-strip .container > div {
-    font-size: 9px;
+    font-size: 12px;
     gap: 6px;
   }
   .value-strip .container > span {
-    font-size: 9px;
+    font-size: 12px;
   }
   .value-strip svg {
     width: 16px;
@@ -3270,7 +3268,7 @@ blockquote strong {
   }
   .section-heading > p,
   .section-heading > div > p {
-    font-size: 11px;
+    font-size: 13px;
   }
   .step {
     padding: 20px;
@@ -3279,7 +3277,7 @@ blockquote strong {
     font-size: 15px;
   }
   .step p {
-    font-size: 11px;
+    font-size: 13px;
   }
   .feature-large {
     padding: 28px;
@@ -3315,13 +3313,13 @@ blockquote strong {
     font-size: 20px;
   }
   .property-info > h3 {
-    font-size: 11px;
+    font-size: 13px;
   }
   .property-location {
-    font-size: 9px;
+    font-size: 12px;
   }
   .property-features {
-    font-size: 8px;
+    font-size: 12px;
     gap: 9px;
   }
   .property-features svg {
@@ -3337,7 +3335,7 @@ blockquote strong {
     font-size: 24px;
   }
   .final-cta > .btn {
-    font-size: 11px;
+    font-size: 13px;
   }
   .auth-main {
     padding: 30px;
@@ -3352,7 +3350,7 @@ blockquote strong {
     font-size: 30px;
   }
   .auth-form .eyebrow {
-    font-size: 8px;
+    font-size: 12px;
   }
   .filters-panel {
     grid-template-columns: 1fr 1fr 1fr;
@@ -3378,7 +3376,7 @@ blockquote strong {
     font-size: 30px;
   }
   .property-title-row > .btn {
-    font-size: 10px;
+    font-size: 12px;
   }
   .sidebar {
     width: 196px;
@@ -3390,11 +3388,11 @@ blockquote strong {
   }
   .sidebar nav a {
     padding: 12px;
-    font-size: 11px;
+    font-size: 13px;
     gap: 10px;
   }
   .sidebar-label {
-    font-size: 7px;
+    font-size: 12px;
     letter-spacing: 1px;
   }
   .dashboard-content {
@@ -3404,10 +3402,10 @@ blockquote strong {
     font-size: 27px;
   }
   .page-heading p {
-    font-size: 11px;
+    font-size: 13px;
   }
   .page-heading > .btn {
-    font-size: 10px;
+    font-size: 12px;
     padding: 10px 12px;
   }
   .stats-grid {
@@ -3436,10 +3434,10 @@ blockquote strong {
     margin-left: auto;
   }
   .property-save-bar > .inline-actions > .btn {
-    font-size: 11px;
+    font-size: 13px;
   }
   .editor-tabs > button {
-    font-size: 11px;
+    font-size: 13px;
     padding: 12px;
   }
   .request-link {
@@ -3462,7 +3460,7 @@ blockquote strong {
     font-size: 22px;
   }
   .dashboard-welcome h3 {
-    font-size: 12px;
+    font-size: 14px;
   }
 }
 @media (max-width: 640px) {
@@ -3482,7 +3480,7 @@ blockquote strong {
     display: none;
   }
   .nav-actions > .login-link {
-    font-size: 11px;
+    font-size: 13px;
   }
   .mobile-menu {
     display: inline-flex;
@@ -3501,7 +3499,7 @@ blockquote strong {
     background: var(--surface);
     border-bottom: 1px solid var(--line);
     justify-content: center;
-    font-size: 12px;
+    font-size: 14px;
   }
   .hero {
     grid-template-columns: 1fr;
@@ -3518,11 +3516,11 @@ blockquote strong {
     white-space: nowrap;
   }
   .pill {
-    font-size: 9px;
+    font-size: 12px;
     margin-bottom: 24px;
   }
   .hero-copy > p {
-    font-size: 13px;
+    font-size: 15px;
     max-width: 330px;
     margin-top: 23px;
   }
@@ -3531,16 +3529,16 @@ blockquote strong {
     gap: 20px;
   }
   .hero-actions > .btn {
-    font-size: 11px;
+    font-size: 13px;
     padding: 12px 16px;
   }
   .hero-actions > .text-link {
-    font-size: 11px;
+    font-size: 13px;
   }
   .hero-checks {
     flex-direction: row;
     gap: 15px;
-    font-size: 8px;
+    font-size: 12px;
     margin-top: 18px;
   }
   .hero-visual {
@@ -3560,13 +3558,13 @@ blockquote strong {
     margin-right: 18px;
   }
   .preview-profile h3 {
-    font-size: 12px;
+    font-size: 14px;
   }
   .preview-profile p {
-    font-size: 8px;
+    font-size: 12px;
   }
   .preview-contact {
-    font-size: 7px;
+    font-size: 12px;
   }
   .preview-profile .avatar {
     width: 53px;
@@ -3580,20 +3578,20 @@ blockquote strong {
     height: 117px;
   }
   .preview-cards .property-price {
-    font-size: 13px;
+    font-size: 15px;
   }
   .preview-cards .property-info h3 {
-    font-size: 9px;
+    font-size: 12px;
   }
   .preview-cards .property-features {
-    font-size: 7px;
+    font-size: 12px;
     gap: 9px;
   }
   .preview-cards .property-features span:last-child {
     display: flex;
   }
   .preview-list-head strong {
-    font-size: 11px;
+    font-size: 13px;
   }
   .float-link {
     left: 0;
@@ -3602,13 +3600,13 @@ blockquote strong {
     gap: 10px;
   }
   .float-link strong {
-    font-size: 10px;
+    font-size: 12px;
   }
   .float-link small {
-    font-size: 9px;
+    font-size: 12px;
   }
   .visual-caption {
-    font-size: 9px;
+    font-size: 12px;
     bottom: -13px;
     right: 24px;
   }
@@ -3624,7 +3622,7 @@ blockquote strong {
   }
   .value-strip .container > span {
     width: 100%;
-    font-size: 10px;
+    font-size: 12px;
   }
   .value-strip .container > span > br {
     display: none;
@@ -3633,7 +3631,7 @@ blockquote strong {
     margin-left: 5px;
   }
   .value-strip .container > div {
-    font-size: 9px;
+    font-size: 12px;
     gap: 7px;
   }
   .value-strip .container > div:last-child {
@@ -3650,7 +3648,7 @@ blockquote strong {
     margin-bottom: 28px;
   }
   .eyebrow {
-    font-size: 8px;
+    font-size: 12px;
     letter-spacing: 1.2px;
     margin-bottom: 13px;
   }
@@ -3661,7 +3659,7 @@ blockquote strong {
   }
   .section-heading > p,
   .section-heading > div > p {
-    font-size: 11px;
+    font-size: 13px;
   }
   .steps {
     grid-template-columns: 1fr;
@@ -3674,7 +3672,7 @@ blockquote strong {
     font-size: 18px;
   }
   .step p {
-    font-size: 12px;
+    font-size: 14px;
     max-width: 300px;
   }
   .feature-icon {
@@ -3685,7 +3683,7 @@ blockquote strong {
     padding: 55px 0;
   }
   .center-heading > p {
-    font-size: 11px;
+    font-size: 13px;
     max-width: 290px;
     margin: 15px auto 0;
   }
@@ -3702,7 +3700,7 @@ blockquote strong {
     font-size: 26px;
   }
   .feature-text > p {
-    font-size: 12px;
+    font-size: 14px;
   }
   .collection-preview {
     max-width: 340px;
@@ -3744,13 +3742,13 @@ blockquote strong {
     font-size: 24px;
   }
   .property-info > h3 {
-    font-size: 14px;
+    font-size: 15px;
   }
   .property-location {
-    font-size: 11px;
+    font-size: 13px;
   }
   .property-features {
-    font-size: 11px;
+    font-size: 13px;
     gap: 22px;
     padding-top: 16px;
   }
@@ -3758,7 +3756,7 @@ blockquote strong {
     width: 16px;
   }
   .demo-caption {
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.8;
   }
   .plans-section {
@@ -3776,7 +3774,7 @@ blockquote strong {
     font-size: 43px;
   }
   .plan li {
-    font-size: 12px;
+    font-size: 14px;
   }
   .plan-pro .plan-price {
     font-size: 31px;
@@ -3789,7 +3787,7 @@ blockquote strong {
     display: none;
   }
   .faq-list summary {
-    font-size: 12px;
+    font-size: 14px;
   }
   .faq-list details {
     padding: 21px 0;
@@ -3808,10 +3806,10 @@ blockquote strong {
     display: none;
   }
   .final-cta .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
   }
   .final-cta > .btn {
-    font-size: 11px;
+    font-size: 13px;
   }
   .footer {
     flex-direction: column;
@@ -3821,7 +3819,7 @@ blockquote strong {
   }
   .footer > div:last-child {
     gap: 20px;
-    font-size: 9px;
+    font-size: 12px;
     flex-wrap: wrap;
   }
   .footer > div > span {
@@ -3845,17 +3843,17 @@ blockquote strong {
     font-size: 36px;
   }
   .auth-form > p {
-    font-size: 13px;
+    font-size: 15px;
   }
   .auth-main > small {
-    font-size: 9px;
+    font-size: 12px;
   }
   .onboarding-nav {
     gap: 20px;
     padding: 25px 0;
   }
   .onboarding-actions > a {
-    font-size: 10px;
+    font-size: 12px;
     max-width: 100px;
     text-align: right;
   }
@@ -3866,13 +3864,13 @@ blockquote strong {
     font-size: 33px;
   }
   .onboarding-intro p {
-    font-size: 12px;
+    font-size: 14px;
   }
   .stepper {
     gap: 4px;
   }
   .stepper > button {
-    font-size: 8px;
+    font-size: 12px;
     flex-direction: column;
     gap: 8px;
     flex: 1;
@@ -3890,7 +3888,7 @@ blockquote strong {
     gap: 0;
   }
   .form-panel section > p {
-    font-size: 12px;
+    font-size: 14px;
   }
   .onboarding-done {
     padding: 20px 0;
@@ -3915,11 +3913,11 @@ blockquote strong {
     transform: translateX(0);
   }
   .sidebar nav a {
-    font-size: 12px;
+    font-size: 14px;
     padding: 13px 15px;
   }
   .sidebar-label {
-    font-size: 8px;
+    font-size: 12px;
   }
   .sidebar-overlay {
     position: fixed;
@@ -3937,7 +3935,7 @@ blockquote strong {
     padding: 0 20px;
   }
   .dashboard-topbar > span {
-    font-size: 9px;
+    font-size: 12px;
     flex: 1;
     min-width: 0;
     overflow: hidden;
@@ -3948,7 +3946,7 @@ blockquote strong {
     gap: 12px;
   }
   .dashboard-topbar a {
-    font-size: 9px;
+    font-size: 12px;
   }
   .dashboard-topbar .portfolio-shortcut { font-size: 0; gap: 0; }
   .theme-toggle { width: 34px; height: 34px; }
@@ -3956,7 +3954,7 @@ blockquote strong {
   .dashboard-topbar .user-avatar {
     width: 27px;
     height: 27px;
-    font-size: 11px;
+    font-size: 13px;
   }
   .dashboard-content {
     padding: 28px 20px;
@@ -3971,15 +3969,15 @@ blockquote strong {
     font-size: 31px;
   }
   .page-heading p {
-    font-size: 12px;
+    font-size: 14px;
     max-width: 330px;
     line-height: 1.8;
   }
   .page-heading .eyebrow {
-    font-size: 8px;
+    font-size: 12px;
   }
   .page-heading > .btn {
-    font-size: 11px;
+    font-size: 13px;
     min-height: 41px;
   }
   .dashboard-welcome {
@@ -3990,16 +3988,16 @@ blockquote strong {
     display: none;
   }
   .dashboard-welcome h3 {
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.6;
   }
   .dashboard-welcome p {
-    font-size: 11px;
+    font-size: 13px;
   }
   .dashboard-welcome > .btn {
     margin-left: 0;
     min-height: 37px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .stats-grid {
     gap: 12px;
@@ -4008,7 +4006,7 @@ blockquote strong {
     padding: 18px;
   }
   .stat-card span {
-    font-size: 10px;
+    font-size: 12px;
   }
   .stat-card strong {
     font-size: 33px;
@@ -4019,7 +4017,7 @@ blockquote strong {
     width: 15px;
   }
   .metric-note {
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.9;
   }
   .quick-actions {
@@ -4027,13 +4025,13 @@ blockquote strong {
   }
   .quick-actions > .btn,
   .quick-actions > a {
-    font-size: 10px;
+    font-size: 12px;
     min-height: 38px;
     padding: 9px 11px;
     gap: 7px;
   }
   .quick-actions > span {
-    font-size: 9px;
+    font-size: 12px;
   }
   .dashboard-columns {
     gap: 0;
@@ -4045,11 +4043,11 @@ blockquote strong {
     gap: 9px;
   }
   .recent-list strong {
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.5;
   }
   .recent-list > a > span {
-    font-size: 9px;
+    font-size: 12px;
   }
   .recent-image {
     width: 51px;
@@ -4059,11 +4057,11 @@ blockquote strong {
     display: none;
   }
   .recent-list small {
-    font-size: 8px;
+    font-size: 12px;
   }
   .dashboard-footer {
     padding: 15px 20px;
-    font-size: 9px;
+    font-size: 12px;
   }
   .list-toolbar {
     gap: 10px;
@@ -4089,7 +4087,7 @@ blockquote strong {
     font-size: 15px;
   }
   .manage-info > p {
-    font-size: 11px;
+    font-size: 13px;
   }
   .manage-actions {
     flex-wrap: nowrap;
@@ -4103,7 +4101,7 @@ blockquote strong {
   }
   .editor-tabs > button {
     padding: 13px 10px;
-    font-size: 10px;
+    font-size: 12px;
     flex: 1;
   }
   .property-save-bar {
@@ -4120,7 +4118,7 @@ blockquote strong {
     margin: 0;
   }
   .property-save-bar > .inline-actions > .btn {
-    font-size: 10px;
+    font-size: 12px;
     padding: 11px;
   }
   .image-manager {
@@ -4138,14 +4136,14 @@ blockquote strong {
     min-height: 30px;
   }
   .image-manager label {
-    font-size: 8px;
+    font-size: 12px;
     margin: 0 8px 9px;
   }
   .upload-zone {
     padding: 27px 15px;
   }
   .upload-zone strong {
-    font-size: 12px;
+    font-size: 14px;
   }
   .publication-panel {
     padding: 24px;
@@ -4157,43 +4155,43 @@ blockquote strong {
     gap: 10px;
   }
   .review-header small {
-    font-size: 9px;
+    font-size: 12px;
   }
   .review-header .stars {
-    font-size: 12px;
+    font-size: 14px;
     white-space: nowrap;
   }
   .analytics-chart {
     gap: 3px;
   }
   .analytics-chart small {
-    font-size: 7px;
+    font-size: 12px;
   }
   .analytics-chart span {
-    font-size: 8px;
+    font-size: 12px;
   }
   .ranking li {
-    font-size: 10px;
+    font-size: 12px;
   }
   .ranking strong {
-    font-size: 9px;
+    font-size: 12px;
   }
   .notice {
-    font-size: 11px;
+    font-size: 13px;
     padding: 14px;
     align-items: flex-start;
   }
   .request-link input {
-    font-size: 10px;
+    font-size: 12px;
   }
   .public-nav {
     height: 70px;
   }
   .public-nav-actions > a {
-    font-size: 10px;
+    font-size: 12px;
   }
   .demo-banner {
-    font-size: 8px;
+    font-size: 12px;
     line-height: 1.8;
     text-align: center;
     gap: 6px;
@@ -4225,7 +4223,7 @@ blockquote strong {
     padding-top: 25px;
   }
   .agent-top-actions .btn-small {
-    font-size: 10px;
+    font-size: 12px;
     gap: 7px;
   }
   .agent-top-actions > .btn {
@@ -4235,16 +4233,16 @@ blockquote strong {
     font-size: 36px;
   }
   .agent-intro > .eyebrow {
-    font-size: 7px;
-  }
-  .agent-location {
-    font-size: 11px;
-  }
-  .agent-bio {
     font-size: 12px;
   }
+  .agent-location {
+    font-size: 13px;
+  }
+  .agent-bio {
+    font-size: 14px;
+  }
   .professional {
-    font-size: 10px;
+    font-size: 12px;
   }
   .agent-intro {
     padding-bottom: 30px;
@@ -4260,7 +4258,7 @@ blockquote strong {
     gap: 15px;
   }
   .portfolio-catalog .section-heading > span {
-    font-size: 10px;
+    font-size: 12px;
   }
   .portfolio-filter-bar {
     gap: 10px;
@@ -4270,10 +4268,10 @@ blockquote strong {
   }
   .segmented > button {
     padding: 8px 10px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .portfolio-filter-bar > .btn {
-    font-size: 10px;
+    font-size: 12px;
     padding: 8px 10px;
     gap: 6px;
   }
@@ -4287,7 +4285,7 @@ blockquote strong {
   }
   .filters-panel input,
   .filters-panel select {
-    font-size: 11px;
+    font-size: 13px;
   }
   .reviews-public-grid {
     grid-template-columns: 1fr;
@@ -4307,14 +4305,14 @@ blockquote strong {
     font-size: 29px;
   }
   .public-contact p {
-    font-size: 11px;
+    font-size: 13px;
   }
   .public-contact > .btn {
-    font-size: 10px;
+    font-size: 12px;
     white-space: normal;
   }
   .public-contact .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
   }
   .public-footer {
     flex-wrap: wrap;
@@ -4325,11 +4323,11 @@ blockquote strong {
     display: none;
   }
   .public-footer > a:last-child {
-    font-size: 10px;
+    font-size: 12px;
   }
   .property-page .back-link {
     margin-top: 23px;
-    font-size: 11px;
+    font-size: 13px;
   }
   .property-title-row {
     flex-wrap: wrap;
@@ -4339,10 +4337,10 @@ blockquote strong {
     font-size: 33px;
   }
   .property-title-row .eyebrow {
-    font-size: 8px;
+    font-size: 12px;
   }
   .property-title-row .property-location {
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1.8;
   }
   .property-title-row > .btn {
@@ -4366,7 +4364,7 @@ blockquote strong {
   .gallery-count {
     bottom: 12px;
     right: 12px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .property-detail-columns {
     grid-template-columns: 1fr;
@@ -4380,7 +4378,7 @@ blockquote strong {
     gap: 20px;
   }
   .detail-features > span {
-    font-size: 11px;
+    font-size: 13px;
   }
   .property-contact-card {
     position: static;
@@ -4390,10 +4388,10 @@ blockquote strong {
     font-size: 36px;
   }
   .property-contact-card > .btn {
-    font-size: 12px;
+    font-size: 14px;
   }
   .property-contact-card > small {
-    font-size: 9px;
+    font-size: 12px;
   }
   .property-detail-columns section h2 {
     font-size: 23px;
@@ -4402,7 +4400,7 @@ blockquote strong {
     grid-template-columns: 1fr;
   }
   .property-detail-columns section p {
-    font-size: 12px;
+    font-size: 14px;
   }
   .public-collection {
     padding-top: 35px;
@@ -4411,10 +4409,10 @@ blockquote strong {
     font-size: 38px;
   }
   .collection-public-heading > p {
-    font-size: 12px;
+    font-size: 14px;
   }
   .collection-public-heading small {
-    font-size: 10px;
+    font-size: 12px;
   }
   .public-form-page {
     padding-top: 25px;
@@ -4432,10 +4430,10 @@ blockquote strong {
     font-size: 35px;
   }
   .legal-page p {
-    font-size: 12px;
+    font-size: 14px;
   }
   .legal-page .eyebrow {
-    font-size: 8px;
+    font-size: 12px;
   }
   .not-found {
     margin-top: 35px;
@@ -4504,7 +4502,7 @@ blockquote strong {
   align-items: center;
   gap: 12px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   margin: 6px 0;
 }
 .auth-divider::before, .auth-divider::after {
@@ -4518,15 +4516,15 @@ blockquote strong {
 .billing-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 24px; }
 .billing-grid .form-panel { min-width: 0; }
 .billing-price { font-size: 32px; color: var(--text); font-weight: 650; margin: 16px 0; }
-.billing-benefits { list-style: none; padding: 0; display: grid; gap: 12px; margin: 24px 0; font-size: 13px; }
+.billing-benefits { list-style: none; padding: 0; display: grid; gap: 12px; margin: 24px 0; font-size: 15px; }
 .billing-benefits li, .billing-security { display: flex; gap: 10px; align-items: center; }
 .billing-benefits svg { color: var(--accent-text); }
 .billing-upgrade form { margin-top: 28px; }
 .billing-upgrade form .form-note { margin-top: 14px; }
 .billing-cancel { margin-top: 24px; }
 .billing-cancel .inline-actions { margin-top: 16px; }
-.billing-security { font-size: 11px; margin-top: 20px; }
-.billing-history > div { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+.billing-security { font-size: 13px; margin-top: 20px; }
+.billing-history > div { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 @media (max-width: 900px) { .billing-grid { grid-template-columns: 1fr; gap: 0; } }
 @media (max-width: 640px) { .billing-history > div { grid-template-columns: 1fr 1fr; } .billing-history > div > span:last-child { grid-column: 1 / -1; } }
 
@@ -4683,81 +4681,6 @@ svg.lucide {
   stroke-width: 1.5;
 }
 /* Technology catalog */
-.tech-landing { overflow: hidden; }
-.tech-landing .landing-header { background: #fff; border-bottom: 1px solid var(--line); }
-.tech-hero { background: radial-gradient(circle at 78% 36%, #315987 0, #172c4a 30%, #0d1c33 70%); color: #fff; position: relative; }
-.tech-hero-grid { min-height: 680px; display: grid; grid-template-columns: 1.04fr .96fr; align-items: center; gap: 40px; padding-block: 82px; }
-.tech-hero-copy { position: relative; z-index: 2; max-width: 670px; }
-.tech-hero h1 { font-size: clamp(3.2rem, 5vw, 5.9rem); line-height: 1.01; letter-spacing: -.07em; margin: 0 0 25px; }
-.tech-hero h1 em { font-style: normal; color: #91c6ff; }
-.tech-hero-copy > p { color: #c7d5e7; font-size: 1.12rem; line-height: 1.7; max-width: 550px; }
-.tech-hero .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-top: 32px; }
-.tech-hero .btn, .tech-final .btn { background: #78bcff; color: #0d2442; font-weight: 800; border-color: #78bcff; }
-.tech-hero .text-link { color: #fff; }
-.tech-hero-proof { display: flex; flex-wrap: wrap; gap: 22px; color: #b9cadc; font-size: .88rem; margin-top: 32px; }
-.tech-hero-proof span { display: inline-flex; align-items: center; gap: 7px; }
-.tech-hero-proof svg { color: #8de3bd; }
-.tech-hero-visual { min-height: 540px; position: relative; display: grid; place-items: center; }
-.tech-orbit { position: absolute; border: 1px solid #c7dfff26; border-radius: 50%; aspect-ratio: 1; }
-.orbit-one { width: min(97%, 500px); }
-.orbit-two { width: min(76%, 390px); }
-.tech-product-stage { position: relative; width: 100%; min-height: 540px; display: grid; place-items: center; }
-.tech-device { width: 242px; height: 485px; position: relative; border-radius: 46px; border: 7px solid #8292a8; background: linear-gradient(150deg, #151f37, #2d5f91 58%, #89b9e8); box-shadow: 18px 36px 55px #020b1a88, inset 0 0 0 4px #111b2b; transform: rotate(-11deg); overflow: hidden; }
-.tech-device:before { content: ""; position: absolute; width: 95px; height: 22px; background: #101927; border-radius: 0 0 15px 15px; top: 0; left: 50%; transform: translateX(-50%); z-index: 2; }
-.tech-device-camera { position: absolute; right: 37px; top: 100px; width: 150px; height: 150px; border-radius: 50%; background: #a7d4ff50; filter: blur(38px); }
-.tech-device-glow { position: absolute; width: 330px; height: 300px; background: linear-gradient(35deg, #151d3e, #8dcbff); border-radius: 40%; left: -80px; bottom: -100px; transform: rotate(27deg); opacity: .84; }
-.tech-device-text { position: absolute; top: 190px; left: 26px; font-size: 3.7rem; line-height: .88; font-weight: 850; letter-spacing: -.09em; text-shadow: 0 5px 25px #10294b80; }
-.tech-device-text span { display: block; margin-top: 17px; font-size: .59rem; line-height: 1; letter-spacing: .27em; font-weight: 700; }
-.tech-floating-card, .tech-floating-price { position: absolute; z-index: 2; background: #fffffff2; color: #17243a; border: 1px solid #fff; box-shadow: 0 14px 35px #06152b55; border-radius: 16px; }
-.tech-floating-card { display: flex; align-items: center; gap: 12px; padding: 14px 17px; }
-.tech-floating-card svg { color: #2f6aa1; }
-.tech-floating-card strong, .tech-floating-card small { display: block; }
-.tech-floating-card small { color: #718097; font-size: .76rem; margin-top: 3px; }
-.card-battery { top: 83px; right: 0; }
-.card-condition { left: 0; bottom: 115px; }
-.tech-floating-price { right: 0; bottom: 38px; padding: 14px 20px; font-size: .88rem; }
-.tech-floating-price strong { display: block; font-size: 1.25rem; margin-top: 3px; }
-.tech-benefit-strip { background: #e9f1f9; border-bottom: 1px solid #d7e3f0; }
-.tech-benefit-strip .container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-block: 22px; }
-.tech-benefit-strip span { display: inline-flex; align-items: center; gap: 9px; color: #35506c; font-weight: 700; font-size: .9rem; }
-.tech-section { padding-block: 105px; }
-.tech-section-heading { max-width: 720px; margin-bottom: 40px; }
-.tech-section-heading h2, .tech-showcase-heading h2, .tech-features h2, .tech-final h2 { font-size: clamp(2.25rem, 3.4vw, 4.1rem); letter-spacing: -.055em; margin: 12px 0 16px; }
-.tech-section-heading p, .tech-showcase-heading p, .tech-features p { color: var(--muted); font-size: 1.05rem; line-height: 1.7; }
-.tech-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-.tech-steps article { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 28px; box-shadow: 0 12px 35px #152b4810; }
-.tech-step-icon { width: 53px; height: 53px; border-radius: 14px; background: #e7f0fa; display: grid; place-items: center; color: #2a639b; margin-bottom: 35px; }
-.tech-steps article > span { color: #8da0b4; font-size: .8rem; font-weight: 800; }
-.tech-steps h3 { font-size: 1.35rem; margin: 10px 0; }
-.tech-steps p { color: var(--muted); line-height: 1.65; }
-.tech-showcase { background: #eaf0f7; padding-block: 100px; }
-.tech-showcase-heading { display: flex; justify-content: space-between; align-items: end; gap: 30px; margin-bottom: 35px; }
-.tech-showcase-heading > div { max-width: 670px; }
-.tech-features { display: grid; grid-template-columns: 1fr 1fr; gap: 85px; align-items: center; }
-.tech-features .btn { margin-top: 28px; }
-.tech-feature-list { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 25px 32px; box-shadow: 0 20px 45px #152b4810; }
-.tech-feature-list div { display: flex; align-items: center; gap: 15px; padding: 17px 0; border-bottom: 1px solid var(--line); font-weight: 600; }
-.tech-feature-list div:last-child { border: 0; }
-.tech-feature-list svg { flex: 0 0 auto; width: 20px; color: #388c78; }
-.tech-plans { background: #0e2038; color: #fff; padding-block: 95px; }
-.tech-plans .eyebrow { color: #a5cff9; }
-.tech-plan-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; max-width: 920px; }
-.tech-plan-grid article { background: #172d4b; border: 1px solid #506f94; padding: 35px; border-radius: 20px; display: flex; flex-direction: column; align-items: start; }
-.tech-plan-grid article.featured { background: #e9f4ff; color: #132b49; border-color: #e9f4ff; }
-.tech-plan-grid article > span { font-size: .77rem; letter-spacing: .16em; font-weight: 800; color: #8ec7ff; }
-.tech-plan-grid article.featured > span { color: #275f9a; }
-.tech-plan-grid h3 { margin: 16px 0 8px; font-size: 1.45rem; }
-.tech-plan-grid strong { font-size: 2.25rem; }
-.tech-plan-grid strong small { font-size: .9rem; font-weight: 500; }
-.tech-plan-grid p { line-height: 1.65; margin: 15px 0 30px; color: #bbcade; flex: 1; }
-.tech-plan-grid .featured p { color: #4c627d; }
-.tech-plan-grid article:not(.featured) .btn-outline { color: #fff; border-color: #8da8c6; }
-.tech-plan-grid article:not(.featured) .btn-outline:hover { background: #28466a; color: #fff; }
-.tech-final { background: #dcecff; text-align: center; padding-block: 100px; }
-.tech-final .btn { background: #203859; color: #fff; border-color: #203859; margin-top: 20px; }
-.tech-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 38px; color: var(--muted); }
-.tech-footer div { display: flex; gap: 22px; }
-.tech-footer .logo { color: var(--text); }
 .product-card .property-info { display: flex; flex-direction: column; }
 .product-card .property-info h3 { min-height: 2.6em; }
 .product-card .property-price { margin: 8px 0 15px; }
@@ -4794,22 +4717,10 @@ svg.lucide {
 .uploaded-actions { display: flex; align-items: center; justify-content: space-around; padding: 5px; }
 .uploaded-actions button { position: static; }
 .cover-label { position: absolute; left: 6px; bottom: 6px; background: #203859; color: #fff; font-size: .7rem; font-weight: 700; padding: 3px 7px; border-radius: 5px; }
-:root[data-theme="dark"] .tech-landing .landing-header { background: var(--surface-deep); }
-:root[data-theme="dark"] .tech-benefit-strip { background: #202d3e; border-color: #3b5068; }
-:root[data-theme="dark"] .tech-benefit-strip span { color: #d5e7fa; }
-:root[data-theme="dark"] .tech-showcase { background: #1d2837; }
-:root[data-theme="dark"] .tech-step-icon { background: #2b4059; color: #a9d2ff; }
-:root[data-theme="dark"] .tech-feature-list svg { color: #8abfff; }
-:root[data-theme="dark"] .tech-final { background: #203550; color: #eef5ff; }
-:root[data-theme="dark"] .tech-final .btn { background: #93caff; border-color: #93caff; color: #10243e; }
 :root[data-theme="dark"] .product-photo,
 :root[data-theme="dark"] .product-gallery { background: #202c3a; }
 :root[data-theme="dark"] .product-placeholder { background: linear-gradient(140deg, #26394f, #1b2939); color: #bfd2e8; }
-@media (max-width: 900px) { .tech-hero-grid { grid-template-columns: 1fr; padding-block: 70px 20px; } .tech-hero-visual { min-height: 480px; } .tech-steps { grid-template-columns: 1fr; } .tech-features { grid-template-columns: 1fr; gap: 35px; } }
-@media (max-width: 640px) { .tech-hero h1 { font-size: clamp(2.9rem, 12vw, 4.4rem); } .tech-hero-visual { min-height: 400px; } .tech-product-stage { min-height: 400px; } .tech-device { transform: rotate(-9deg) scale(.74); } .tech-floating-card { transform: scale(.82); } .card-battery { right: -15px; top: 25px; } .card-condition { left: -25px; bottom: 100px; } .tech-floating-price { bottom: 20px; right: 0; } .tech-benefit-strip .container { display: grid; grid-template-columns: 1fr 1fr; } .tech-section, .tech-showcase, .tech-plans, .tech-final { padding-block: 65px; } .tech-showcase-heading { display: block; } .tech-showcase-heading .btn { margin-top: 22px; } .tech-plan-grid { grid-template-columns: 1fr; } .tech-footer { flex-wrap: wrap; } .catalog-search-row { flex-wrap: wrap; } .catalog-search-row input { min-width: 100%; } }
 
-.tech-footer { flex-wrap: wrap; }
-.tech-footer .consumer-links { flex-basis: 100%; flex-wrap: wrap; gap: 12px; padding-top: 22px; border-top: 1px solid var(--line); }
 .consumer-page .form-panel { margin-top: 24px; }
 .auth-form .google-button + .form-note { margin-top: 18px; }
 .settings-plan { display: flex; align-items: center; justify-content: space-between; gap: 24px 32px; }
@@ -4824,3 +4735,4 @@ svg.lucide {
 @media (max-width: 900px), (pointer: coarse) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), select, textarea { font-size: 16px !important; }
 }
+@media (max-width: 640px) { .catalog-search-row { flex-wrap: wrap; } .catalog-search-row input { min-width: 100%; } }

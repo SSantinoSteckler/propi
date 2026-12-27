@@ -38,7 +38,6 @@ export function Reviews() {
   return (
     <>
       <PageHeading
-        eyebrow="EXPERIENCIAS QUE CONSTRUYEN CONFIANZA"
         title="Reseñas"
         description="Escuchá a tus clientes y compartí su experiencia con transparencia."
         action={
@@ -260,7 +259,6 @@ export function ReviewForm() {
           </div>
         ) : (
           <>
-            <span className="eyebrow">TU EXPERIENCIA CUENTA</span>
             <h1>¿Cómo fue trabajar con {query.data.name}?</h1>
             <p>
               Compartí una experiencia real. El vendedor puede responder, pero no

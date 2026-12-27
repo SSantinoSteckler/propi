@@ -8,9 +8,6 @@ export default function Legal({ privacy = false }: { privacy?: boolean }) {
       <Link className="back-link" href="/">
         Volver al inicio
       </Link>
-      <span className="eyebrow">
-        INFORMACIÓN DE CATO
-      </span>
       <h1>
         {privacy ? "Privacidad y datos personales" : "Condiciones de uso"}
       </h1>

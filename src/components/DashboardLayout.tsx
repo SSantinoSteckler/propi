@@ -40,7 +40,6 @@ export default function DashboardLayout({
     <div className="dashboard-layout">
       <aside className={`sidebar ${open ? "open" : ""}`}>
         <Logo />
-        <span className="sidebar-label">TU ESPACIO DE TRABAJO</span>
         <nav>
           {links.map(([path, label]) => (
             <Link
@@ -153,7 +152,7 @@ export default function DashboardLayout({
         </header>
         <main className="dashboard-content"><div className="view-enter" key={pathname}>{children}</div></main>
         <footer className="dashboard-footer">
-          Tu trabajo tiene un lugar propio. <strong>cato.</strong>
+          <strong>cato</strong>
         </footer>
       </div>
     </div>

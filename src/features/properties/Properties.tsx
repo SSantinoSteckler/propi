@@ -57,7 +57,6 @@ export default function Properties() {
   return (
     <>
       <PageHeading
-        eyebrow="TU CATÁLOGO"
         title="Mis propiedades"
         description="Cada espacio tiene una historia. Organizalos desde acá."
         action={

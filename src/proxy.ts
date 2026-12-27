@@ -20,8 +20,8 @@ export function proxy(request: NextRequest) {
   const policy = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ""}`,
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
     `img-src 'self' data: blob: https://*.supabase.co https://images.unsplash.com https://images.pexels.com ${supabase}`,
     "media-src 'self' https://videos.pexels.com",
     `connect-src 'self' https://*.supabase.co wss://*.supabase.co ${supabase}${development ? " ws://localhost:3100" : ""}`,

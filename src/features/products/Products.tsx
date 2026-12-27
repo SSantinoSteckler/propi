@@ -25,7 +25,7 @@ export default function Products() {
       (filter === "activas" || filter === item.status)) &&
     `${item.title} ${item.brand} ${item.model}`.toLowerCase().includes(search.toLowerCase()));
   return <>
-    <PageHeading eyebrow="TU VIDRIERA" title="Mis productos" description="Organizá lo que tenés para ofrecer y compartí tu catálogo."
+    <PageHeading title="Mis productos" description="Organizá lo que tenés para ofrecer y compartí tu catálogo."
       action={<AddLink to="/dashboard/productos/nueva">Agregar producto</AddLink>} />
     <div className="list-toolbar"><div className="search-field"><Search size={17} /><input aria-label="Buscar productos" placeholder="Buscar por marca o modelo..." value={search} onChange={(event) => setSearch(event.target.value)} /></div>
       <select aria-label="Filtrar productos" value={filter} onChange={(event) => setFilter(event.target.value)}>

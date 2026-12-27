@@ -73,7 +73,7 @@ export default function Billing({ returning = false }: { returning?: boolean }) 
   </div>;
   return (
     <>
-      <PageHeading eyebrow="TU CUENTA, CON CLARIDAD" title={returning ? "Estamos verificando tu suscripción" : "Planes y facturación"}
+      <PageHeading title={returning ? "Estamos verificando tu suscripción" : "Planes y facturación"}
         description="Revisá tu plan, los cobros y la renovación desde un solo lugar."
         action={<Button className="btn-outline" busy={query.isFetching} onClick={() => { setPolls(0); void query.refetch(); }}><RefreshCw size={16} />Actualizar estado</Button>} />
       {query.isError && <ErrorBox error={query.error} />}
@@ -84,7 +84,7 @@ export default function Billing({ returning = false }: { returning?: boolean }) 
         {agreement?.sync_error && !view?.checkoutPending && <div className="notice error" role="alert">Hay una verificación pendiente. Conservamos el último estado validado y no vamos a crear otra suscripción mientras se resuelve.</div>}
         <div className="billing-grid">
           <section className="form-panel">
-            <span className="eyebrow">TU PLAN ACTUAL</span>
+            <span className="eyebrow">Tu plan actual</span>
             <h2>{premium ? "Premium" : "Free"}</h2>
             <p>{premium ? "Tenés acceso a las funciones Premium." : "Tu catálogo online, sin costo mensual. Free no tiene cobros ni renovación."}</p>
             {data.entitlements.access_until && <p>Acceso ya abonado hasta el <strong>{date(data.entitlements.access_until)}</strong>.</p>}
@@ -92,7 +92,7 @@ export default function Billing({ returning = false }: { returning?: boolean }) 
             {premium && canceled && <div className="notice">Tu acceso ya pagado se conserva. La renovación de Premium está cancelada.</div>}
           </section>
           <section className="form-panel billing-upgrade">
-            <span className="eyebrow">MÁS ESPACIO PARA TU CATÁLOGO</span>
+            <span className="eyebrow">Más espacio para tu catálogo</span>
             <h2>{data.catalog.name}</h2>
             <p className="billing-price">{money(data.catalog.amount)} <small>/ mes</small></p>
             <ul className="billing-benefits">{["Más productos y colecciones publicadas", "Color y portada personalizados", "Catálogo, WhatsApp, reseñas y métricas básicas"].map((text) => <li key={text}><Check size={16} />{text}</li>)}</ul>
@@ -109,7 +109,7 @@ export default function Billing({ returning = false }: { returning?: boolean }) 
           </section>
         </div>
         {agreement && !view?.checkoutPending && agreement.creation_state !== "failed" && (!canceled || premium) && <section className="form-panel">
-          <span className="eyebrow">TU SUSCRIPCIÓN DE PREMIUM</span>
+          <span className="eyebrow">Tu suscripción</span>
           <h2>{agreement.creation_state !== "ready" ? "Estamos verificando la contratación" : labels[agreement.status] || "Estado en revisión"}</h2>
           <p>Importe de tu suscripción: {money(agreement.amount)} por mes.</p>
           {agreement.status === "authorized" && !premium && <div className="notice">La autorización está registrada. Para habilitar Premium necesitamos confirmar un cobro aprobado con acceso vigente.</div>}

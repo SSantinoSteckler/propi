@@ -41,7 +41,6 @@ export function Collections() {
   return (
     <>
       <PageHeading
-        eyebrow="UNA SELECCIÓN MÁS PERSONAL"
         title="Colecciones"
         description="Armá selecciones de productos y compartilas en un enlace."
         action={

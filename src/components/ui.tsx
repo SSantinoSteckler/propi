@@ -9,7 +9,7 @@ export function Logo() {
   return (
     <Link className="logo" href="/" aria-label="Cato, inicio">
       <BrandMark />
-      cato<span className="logo-dot">.</span>
+      cato
     </Link>
   );
 }
@@ -50,12 +50,10 @@ export function Empty({
 }
 export const Loading = ProductsSkeleton;
 export function PageHeading({
-  eyebrow,
   title,
   description,
   action,
 }: {
-  eyebrow?: string;
   title: ReactNode;
   description?: string;
   action?: ReactNode;
@@ -63,7 +61,6 @@ export function PageHeading({
   return (
     <div className="page-heading">
       <div>
-        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
         <h1>{title}</h1>
         {description && <p>{description}</p>}
       </div>

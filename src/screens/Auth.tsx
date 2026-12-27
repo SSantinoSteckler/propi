@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { ArrowLeft, ArrowRight, Check, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { Logo, Button } from "../components/ui";
 import { configured, db } from "../lib/supabase";
 import { EMAIL_ACCESS } from "../lib/config";
@@ -106,9 +106,6 @@ export default function Auth({
             <ArrowLeft size={15} />
             Volver al inicio
           </Link>
-          <span className="eyebrow">
-            {recovery || update ? "RECUPERACIÓN DE ACCESO" : signup ? "PRIMER PASO: TU CUENTA" : "DE VUELTA EN TU ESCRITORIO"}
-          </span>
           <h1>
             {recovery
               ? "Recuperá tu acceso"
@@ -242,37 +239,9 @@ export default function Auth({
             </p>
           )}
         </div>
-        <small>Un espacio propio. Muchas posibilidades.</small>
       </div>
-      <aside className="auth-aside">
-        <div>
-          <span className="eyebrow">HECHO PARA TU FORMA DE TRABAJAR</span>
-          <h2>
-            Tu experiencia.
-            <br />
-            Tus productos.
-            <br />
-            <em>Tu propio lugar.</em>
-          </h2>
-          <p>
-            Mostrá qué tenés, cuánto cuesta y en qué estado está, y recibí las
-            consultas por WhatsApp.
-          </p>
-          <div className="auth-benefits">
-            <span>
-              <Check />
-              Un link para compartir
-            </span>
-            <span>
-              <Check />
-              Tu catálogo siempre actualizado
-            </span>
-            <span>
-              <ShieldCheck />
-              Tus datos bajo tu control
-            </span>
-          </div>
-        </div>
+      <aside className="auth-aside" aria-hidden="true">
+        <img src="/demo/iphone-14-pro-max.webp" alt="" />
       </aside>
     </div>
   );
