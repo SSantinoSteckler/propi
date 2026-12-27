@@ -5,3 +5,38 @@ Imágenes ilustrativas, recortadas y convertidas a WebP. Uso bajo las licencias 
 - iphone-15-pro-max.webp: Thai Nguyen, https://unsplash.com/photos/AtYWWis5ZDM
 - iphone-13.webp: Sahej Brar, https://unsplash.com/photos/B5oYQGiTG84
 - galaxy-s24-ultra.webp: webber Amir, https://www.pexels.com/photo/20348037/
+- portada.webp: https://www.pexels.com/photo/1619651/ (fondo extendido hacia los costados)
+- airfryer.webp: https://www.pexels.com/photo/35285814/
+- airpods.webp: https://www.pexels.com/photo/3825517/
+- auriculares.webp: https://www.pexels.com/photo/3945667/
+- batidora-2.webp: https://www.pexels.com/photo/6996330/
+- batidora.webp: https://www.pexels.com/photo/6996340/
+- cafetera-2.webp: https://www.pexels.com/photo/20123607/
+- cafetera-retro.webp: https://www.pexels.com/photo/36040629/
+- cafetera.webp: https://www.pexels.com/photo/19651262/
+- desayuno.webp: https://www.pexels.com/photo/15206538/
+- dualsense.webp: https://www.pexels.com/photo/5961235/
+- galaxy-s23.webp: https://www.pexels.com/photo/14977121/
+- ipad.webp: https://www.pexels.com/photo/16150336/
+- iphone-12-pro-2.webp: https://www.pexels.com/photo/12794493/
+- iphone-12-pro.webp: https://www.pexels.com/photo/12794488/
+- iphone-12-rojo.webp: https://www.pexels.com/photo/9741343/
+- iphone-14-pro-max-2.webp: https://www.pexels.com/photo/14979019/
+- iphone-14-pro-max.webp: https://www.pexels.com/photo/16642980/
+- iphone-15-pro-max-2.webp: https://www.pexels.com/photo/19060954/
+- iphone-se.webp: https://www.pexels.com/photo/5099869/
+- jbl-clip.webp: https://www.pexels.com/photo/18589085/
+- jbl-flip.webp: https://www.pexels.com/photo/6023354/
+- licuadora-portatil.webp: https://www.pexels.com/photo/28100422/
+- licuadora.webp: https://www.pexels.com/photo/17890637/
+- pava.webp: https://www.pexels.com/photo/4108671/
+- pixel-7-pro.webp: https://www.pexels.com/photo/15802452/
+- ps5-2.webp: https://www.pexels.com/photo/13189272/
+- ps5.webp: https://www.pexels.com/photo/5961216/
+- robot.webp: https://www.pexels.com/photo/35147242/
+- watch-8-2.webp: https://www.pexels.com/photo/14691504/
+- watch-8.webp: https://www.pexels.com/photo/14691505/
+- watch-rosa.webp: https://www.pexels.com/photo/2779018/
+- xiaomi.webp: https://www.pexels.com/photo/33376151/
+- z-flip.webp: https://www.pexels.com/photo/32335307/
+- logo.svg: dibujo propio para la tienda ficticia NOVA TECH.

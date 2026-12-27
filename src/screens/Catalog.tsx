@@ -21,7 +21,7 @@ const conditions: Record<Property["condition"], string> = {
   nuevo: "Nuevo en caja", semitester: "Semitester", usado: "Usado", reacondicionado: "Reacondicionado",
 };
 
-function DemoBanner() { return <div className="demo-banner">CATÁLOGO DE EJEMPLO · Productos y precios ficticios. <Link href="/registro">Creá el tuyo ↗</Link></div>; }
+function DemoBanner() { return <div className="demo-banner">CATÁLOGO DE EJEMPLO · Tienda, precios y opiniones ficticios. <Link href="/registro">Creá el tuyo ↗</Link></div>; }
 function Header() { return <header className="public-nav container"><Logo /><div className="public-nav-actions"><ThemeToggle /><Link href="/registro">Crear mi catálogo ↗</Link></div></header>; }
 function Footer() { return <footer className="public-footer container"><Logo /><p>Tu vidriera digital, siempre disponible.</p><Link href="/privacidad">Privacidad</Link></footer>; }
 function Seller({ profile }: { profile: Profile }) { return <span>{profile.agency || `${profile.first_name} ${profile.last_name}`} · {profile.city}, {profile.province}</span>; }
@@ -74,7 +74,7 @@ export function CatalogView({ data, demo = false }: { data: PublicPortfolio; dem
       <section className="portfolio-catalog"><div className="section-heading"><div><span className="eyebrow">PRODUCTOS DISPONIBLES</span><h2>Encontrá lo que buscás.</h2></div><span>{data.properties.length} productos</span></div>
         <div className="catalog-search-row"><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar marca, modelo o producto..." aria-label="Buscar productos" />
           <button className="btn btn-outline btn-small" aria-expanded={filters} onClick={() => setFilters(!filters)}><SlidersHorizontal size={16} /> Filtros</button></div>
-        <div className="portfolio-filter-bar"><div className="segmented">{[["todos", "Todos"], ["iphone", "iPhone"], ["celular", "Celulares"], ["electrodomestico", "Electrodomésticos"], ["accesorio", "Accesorios"]].map(([value, label]) =>
+        <div className="portfolio-filter-bar"><div className="segmented">{[["todos", "Todos"], ["iphone", "iPhone"], ["celular", "Celulares"], ["electrodomestico", "Electrodomésticos"], ["accesorio", "Accesorios"], ...(data.properties.some((item) => item.category === "otro") ? [["otro", "Otros"]] : [])].map(([value, label]) =>
           <button key={value} className={category === value ? "active" : ""} onClick={() => setCategory(value)}>{label}</button>)}</div></div>
         {filters && <div className="filters-panel"><label>Condición<select value={condition} onChange={(e) => setCondition(e.target.value)}><option value="todos">Todas</option>{Object.entries(conditions).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
           <label>Marca<select value={brand} onChange={(e) => setBrand(e.target.value)}><option value="todas">Todas</option>{Array.from(new Set(data.properties.map((item) => item.brand).filter(Boolean))).map((value) => <option key={value}>{value}</option>)}</select></label>

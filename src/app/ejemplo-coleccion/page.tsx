@@ -15,7 +15,7 @@ export default function Page() {
       token: "demo",
     },
     profile: demoProfile,
-    properties: demoProperties.slice(0, 2),
+    properties: demoProperties.filter((p) => p.category === "iphone" && p.stock > 0),
   } as PublicCollection;
   return <CollectionView data={data} demo />;
 }
