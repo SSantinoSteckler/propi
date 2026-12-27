@@ -15,7 +15,6 @@
   --surface-soft: #ededf1;
   --surface-raised: #dedee4;
   --skeleton: #e1e1e7;
-  --logo-tile: #203859;
   --text: #111114;
   --muted: #62626a;
   --line: #e0e0e6;
@@ -51,7 +50,6 @@
   --surface-soft: #1f1f23;
   --surface-raised: #2c2c32;
   --skeleton: #26262b;
-  --logo-tile: #2a62a3;
   --text: #f5f5f7;
   --muted: #a2a2ab;
   --line: #2a2a30;
@@ -267,10 +265,6 @@ small {
   font-size: 27px;
   letter-spacing: -0.055em;
   line-height: 1;
-}
-.logo-dot {
-  color: var(--accent-fill);
-  margin-left: -10px;
 }
 .eyebrow {
   display: block;

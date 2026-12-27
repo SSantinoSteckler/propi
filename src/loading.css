@@ -1,13 +1,9 @@
 /* Marca, cargas y transiciones entre vistas. */
 .brand-mark { flex-shrink: 0; display: block; }
-.brand-tile { fill: var(--logo-tile); }
-.brand-letter { stroke: #fff; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
-.brand-dot { fill: #8cc8ff; }
-
-.brand-mark-live .brand-letter { stroke-dasharray: 1; animation: brand-draw 1.8s cubic-bezier(.6, 0, .3, 1) infinite; }
-.brand-mark-live .brand-dot { transform-box: fill-box; transform-origin: center; animation: brand-dot 1.8s ease-out infinite; }
-@keyframes brand-draw { 0% { stroke-dashoffset: 1; } 45%, 80% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
-@keyframes brand-dot { 0%, 38% { transform: scale(0); } 52% { transform: scale(1.35); } 62%, 80% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
+.wordmark { display: block; height: 1.12em; width: auto; }
+/* La "c" gira sobre su propio centro mientras algo carga. */
+.brand-mark-live { animation: brand-turn 1.25s cubic-bezier(.65, .05, .3, 1) infinite; }
+@keyframes brand-turn { to { transform: rotate(360deg); } }
 
 .splash { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: var(--paper); }
 .splash p { font-size: 13px; animation: view-in .3s .35s ease-out backwards; }

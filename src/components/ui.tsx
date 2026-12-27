@@ -3,13 +3,12 @@
 import Link from "next/link";
 import { ArrowUpRight, Loader2, Plus, SearchX } from "lucide-react";
 import type { ReactNode } from "react";
-import { BrandMark } from "./BrandMark";
+import { Wordmark } from "./BrandMark";
 import { ProductsSkeleton } from "./Skeletons";
 export function Logo() {
   return (
     <Link className="logo" href="/" aria-label="Cato, inicio">
-      <BrandMark />
-      cato
+      <Wordmark />
     </Link>
   );
 }

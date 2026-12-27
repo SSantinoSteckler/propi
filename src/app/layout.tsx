@@ -39,7 +39,7 @@ export default async function RootLayout({
     <html lang="es-AR" className={host.variable} data-theme={theme} suppressHydrationWarning>
       <head>
         {!saved && <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: SYSTEM_THEME_SCRIPT }} />}
-        <link rel="icon" href="/favicon.svg?v=cato" type="image/svg+xml" />
+        <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml" />
       </head>
       <body>
         <Providers initialTheme={theme}>{children}</Providers>
