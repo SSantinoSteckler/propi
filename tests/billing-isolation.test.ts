@@ -7,7 +7,7 @@ const owner = "99999999-9999-4999-8999-999999999999";
 const env = { MERCADOPAGO_ENVIRONMENT: "test", MERCADOPAGO_SELLER_ID: TEST_SELLER_ID, BILLING_TEST_USER_ID: owner };
 const scope = billingScope(env);
 const agreement = { owner_id: owner, environment: "test", seller_id: TEST_SELLER_ID } as Agreement;
-const plan: MPPlan = { id: "existing-plan", collector_id: Number(TEST_SELLER_ID), status: "active", reason: "Propi Premium", back_url: "https://propi-psi.vercel.app/dashboard/billing/return", auto_recurring: { frequency: 1, frequency_type: "months", transaction_amount: 14900, currency_id: "ARS" } };
+const plan: MPPlan = { id: "existing-plan", collector_id: Number(TEST_SELLER_ID), status: "active", reason: "Propi Premium", back_url: "https://otro-tunel.example/dashboard/billing/return", auto_recurring: { frequency: 1, frequency_type: "months", transaction_amount: 14900, currency_id: "ARS" } };
 
 test("modo de prueba exige UUID y vendedor fijo y no admite ejecución en Vercel", () => {
   expect(scope.testUserId).toBe(owner);

@@ -1,5 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { LEGACY_HOST, SITE_URL } from "./lib/config";
 export function proxy(request: NextRequest) {
+  if (request.headers.get("host") === LEGACY_HOST && new URL(SITE_URL).host !== LEGACY_HOST) {
+    // Se parte de SITE_URL: una ruta como //otro.sitio nunca cambia el destino.
+    const target = new URL(SITE_URL);
+    target.pathname = request.nextUrl.pathname;
+    target.search = request.nextUrl.search;
+    return NextResponse.redirect(target, 308);
+  }
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const development = process.env.NODE_ENV !== "production";
   let supabase = "";

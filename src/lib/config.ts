@@ -3,3 +3,7 @@
 // para confirmar cuentas y recuperar claves; hasta entonces se usa solo Google.
 export const EMAIL_ACCESS = process.env.NEXT_PUBLIC_EMAIL_ACCESS === "1";
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "http://localhost:3100";
+
+// Dirección anterior: las páginas redirigen a SITE_URL y /api sigue respondiendo,
+// porque Mercado Pago envía ahí los avisos de pago.
+export const LEGACY_HOST = "propi-psi.vercel.app";

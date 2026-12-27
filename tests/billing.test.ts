@@ -38,6 +38,7 @@ test('valida plan configurado, precio, vendedor, moneda y periodicidad',()=>{
  expect(()=>validatePlan(plan,'101',plan.back_url)).not.toThrow();
  // El plan conserva el nombre anterior en Mercado Pago hasta que se renombre allí.
  expect(()=>validatePlan({...plan,reason:"Propi Premium"},"101",plan.back_url)).not.toThrow();
+ expect(()=>validatePlan({...plan,back_url:"https://propi-psi.vercel.app/dashboard/billing/return"},"101",plan.back_url)).not.toThrow();
  expect(()=>validatePlan({...plan,reason:"Otro plan"},"101",plan.back_url)).toThrow();
  for(const changed of [{...plan,collector_id:999},{...plan,back_url:'https://evil.test'},{...plan,auto_recurring:{...recurring,transaction_amount:1}},{...plan,auto_recurring:{...recurring,currency_id:'USD'}},{...plan,auto_recurring:{...recurring,free_trial:{frequency:1}}}]) expect(()=>validatePlan(changed,'101',plan.back_url)).toThrow();
 });
