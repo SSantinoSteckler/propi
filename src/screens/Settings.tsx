@@ -32,7 +32,8 @@ export default function Settings() {
           </Link>
         )}
       </section>
-      <section className="form-panel">
+      <section className="form-panel settings-plan">
+        <div>
         <span className="eyebrow">TU PLAN ACTUAL</span>
         <h2>
           {plan.isLoading
@@ -48,6 +49,7 @@ export default function Settings() {
             ? "Hasta 1.000 productos y colecciones, colores y portada personalizados."
             : "Un catálogo, hasta 5 productos publicados, una colección activa, reseñas y métricas básicas."}
         </p>
+        </div>
         <Link className="btn btn-outline" href="/dashboard/billing">Ver planes y facturación</Link>
       </section>
       <section className="form-panel">
@@ -56,7 +58,7 @@ export default function Settings() {
           Podés despublicar tu catálogo desde Mi tienda. Para solicitudes
           sobre datos o moderación, escribinos por el canal de contacto de abajo.
         </p>
-        <Link className="text-link" href="/privacidad">
+        <Link className="text-link settings-link" href="/privacidad">
           Consultar política de privacidad
         </Link>
       </section>

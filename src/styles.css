@@ -4812,3 +4812,9 @@ svg.lucide {
 .tech-footer .consumer-links { flex-basis: 100%; flex-wrap: wrap; gap: 12px; padding-top: 22px; border-top: 1px solid var(--line); }
 .consumer-page .form-panel { margin-top: 24px; }
 .auth-form .google-button + .form-note { margin-top: 18px; }
+.settings-plan { display: flex; align-items: center; justify-content: space-between; gap: 24px 32px; }
+.settings-plan > div { flex: 1; min-width: 0; }
+.settings-plan > .btn { flex-shrink: 0; }
+.settings-plan p { margin-bottom: 0; }
+.settings-link { display: inline-block; margin-top: 16px; }
+@media (max-width: 640px) { .settings-plan { flex-direction: column; align-items: stretch; } }
