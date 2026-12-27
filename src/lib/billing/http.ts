@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SITE_URL } from "../config";
+import { BILLING_ENABLED, SITE_URL } from "../config";
 import { BillingError } from "./domain";
 
 export const json = (body: unknown, status = 200) => Response.json(body, { status,
@@ -55,6 +55,7 @@ export async function billingRequest(request: Request, operation: "subscribe" | 
     diagnosticAllowed = operation === "status";
     const runtime = await import("./runtime");
     if (operation === "subscribe") {
+      if (!BILLING_ENABLED) throw new BillingError("BILLING_NOT_CONFIGURED", 503);
       const parsed = subscribeSchema.safeParse(await body(request));
       if (!parsed.success) throw new BillingError("INVALID_REQUEST", 400);
       return json(await runtime.subscribe(user.id, parsed.data.payer_email));

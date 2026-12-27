@@ -359,6 +359,24 @@ await test("arrepentimiento y baja: solo el servidor registra y lee pedidos", as
   await fails(row, /unique/i);
   assert.equal(await scalar("select status from public.consumer_requests"), "pendiente");
 });
+await test("lanzamiento gratuito: todos reciben Premium y al apagarlo vuelve el cálculo por pagos", async () => {
+  const plan = async () => { await user(A); return scalar("select public.get_user_entitlements()->>'plan'"); };
+  const live = "select count(*)::int from public.properties where not archived and status='disponible'";
+  assert.equal(await plan(), "free");
+  await fails("update private.launch_settings set free_premium=true", /permission denied/i);
+  await admin();
+  await pg.exec("update private.launch_settings set free_premium=true");
+  assert.equal(await plan(), "pro");
+  for (let i = 60; i < 68; i++) await pg.exec(insert(i));
+  await pg.exec(`update public.profiles set color='#aa3355' where id='${A}'`);
+  const before = await scalar(live);
+  await admin();
+  await pg.exec("update private.launch_settings set free_premium=false");
+  assert.equal(await plan(), "free");
+  assert.equal(await scalar(live), before);
+  assert.equal(await scalar(`select color from public.profiles where id='${A}'`), "#aa3355");
+  await fails(insert(70), /límite de 5/);
+});
 const { billingTests } = await import("./test-billing-database.mjs");
 await billingTests({pg, A, B, user, admin, scalar, fails, test, insert});
 const { isolationTests } = await import("./test-billing-isolation.mjs");

@@ -135,6 +135,7 @@ input[type="checkbox"] { accent-color: var(--accent-fill); }
 .pricing article p { font-size: 1.08rem; max-width: 26em; margin-bottom: 30px; flex: 1; }
 .closing { text-align: center; padding: 150px 24px; background: var(--surface); }
 .closing h2 { font-size: clamp(2.5rem, 6.6vw, 5.8rem); letter-spacing: -.05em; line-height: 1; max-width: 11em; margin: 0 auto 38px; }
+.closing p { color: var(--muted); font-size: 1.1rem; margin: -14px auto 30px; }
 .site-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px 32px; padding-block: 34px; }
 .site-footer > div { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: var(--muted); }
 .site-footer > div a { padding-block: 6px; }

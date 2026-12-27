@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "../components/ui";
 import { ContactCard } from "../components/ContactCard";
+import { BILLING_ENABLED } from "../lib/config";
 export default function Legal({ privacy = false }: { privacy?: boolean }) {
   return (
     <main className="container legal-page">
@@ -107,6 +108,7 @@ export default function Legal({ privacy = false }: { privacy?: boolean }) {
             pueden ser vistas y reenviadas por cualquiera con el enlace. No
             utilices una colección para almacenar datos privados de compradores.
           </p>
+          {BILLING_ENABLED ? <>
           <h2>Planes</h2>
           <p>
             Free permite un catálogo, cinco productos publicados y una
@@ -126,6 +128,16 @@ export default function Legal({ privacy = false }: { privacy?: boolean }) {
             <Link href="/baja">botón de baja de servicio</Link>. No necesitás
             iniciar sesión y recibís un código de gestión.
           </p>
+          </> : <>
+          <h2>Precio</h2>
+          <p>
+            Durante el lanzamiento, Cato es gratis e incluye todas las
+            funciones, con un límite de 1.000 productos publicados y 1.000
+            colecciones activas. Más adelante puede haber planes pagos: lo
+            vamos a avisar antes y nunca se te va a cobrar sin que lo
+            autorices. No se eliminan tus productos por ese cambio.
+          </p>
+          </>}
           <h2>Contacto y moderación</h2>
           <p>
             Podés enviarnos consultas, reportes de contenido o pedidos de

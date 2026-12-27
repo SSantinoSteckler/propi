@@ -10,6 +10,7 @@ import { ThemeToggle } from "../features/theme/ThemeProvider";
 import { demoProperties } from "../lib/demo";
 import { price } from "../lib/utils";
 import { SUPPORT_EMAIL } from "../lib/contact";
+import { BILLING_ENABLED } from "../lib/config";
 import billingCatalog from "../lib/billing/catalog.json";
 
 const picks = ["iPhone 14 Pro Max", "Artisan 4,8 L", "PlayStation 5 Digital", "Watch Series 8", "Barista Touch", "iPad Pro 11\"", "Clip 4", "Galaxy Z Flip5", "Serie D"]
@@ -22,7 +23,7 @@ export default function Landing() {
   const close = () => setMenu(false);
   return <div className="landing">
     <header className="landing-header"><div className="container nav"><Logo />
-      <nav className={menu ? "nav-links open" : "nav-links"}><a href="#como-funciona" onClick={close}>Cómo funciona</a><a href="#catalogo" onClick={close}>El catálogo</a><a href="#planes" onClick={close}>Planes</a></nav>
+      <nav className={menu ? "nav-links open" : "nav-links"}><a href="#como-funciona" onClick={close}>Cómo funciona</a><a href="#catalogo" onClick={close}>El catálogo</a>{BILLING_ENABLED && <a href="#planes" onClick={close}>Planes</a>}</nav>
       <div className="nav-actions"><ThemeToggle /><Link className="login-link" href="/login">Ingresar</Link><Link className="btn btn-small" href="/registro">Empezar gratis</Link>
         <button className="icon-btn mobile-menu" aria-label="Abrir menú" aria-expanded={menu} onClick={() => setMenu(!menu)}><Menu size={20} /></button></div></div></header>
     <main>
@@ -47,16 +48,16 @@ export default function Landing() {
           <p>Hasta 15 fotos por producto, filtros por marca, estado y precio, y colecciones para mandarle a cada cliente lo que busca.</p></div>
       </div></section>
 
-      <section className="pricing" id="planes"><div className="container">
+      {BILLING_ENABLED && <section className="pricing" id="planes"><div className="container">
         <h2>Empezá gratis. <span>Pagá cuando te quede chico.</span></h2>
         <div className="pricing-grid">
           <article><h3>Free</h3><strong>$0</strong><p>Hasta 5 productos publicados, una colección activa y tu propio link.</p><Link className="btn btn-outline" href="/registro">Crear cuenta gratis</Link></article>
           <article><h3>Premium</h3><strong>{premium} <small>por mes</small></strong><p>Más productos y colecciones, con tu color y tu portada. Se paga con Mercado Pago.</p><Link className="btn" href="/dashboard/billing">Ver Premium</Link></article>
         </div>
-      </div></section>
+      </div></section>}
 
-      <section className="closing"><h2>Dejá de buscar fotos en el chat.</h2><Link className="btn" href="/registro">Crear mi catálogo gratis</Link></section>
+      <section className="closing"><h2>Dejá de buscar fotos en el chat.</h2>{!BILLING_ENABLED && <p>Gratis durante el lanzamiento, con todas las funciones.</p>}<Link className="btn" href="/registro">Crear mi catálogo gratis</Link></section>
     </main>
-    <footer className="site-footer container"><Logo /><div><Link href="/terminos">Términos</Link><Link href="/privacidad">Privacidad</Link><a href={`mailto:${SUPPORT_EMAIL}`}>Contacto</a><Link href="/arrepentimiento">Botón de arrepentimiento</Link><Link href="/baja">Botón de baja de servicio</Link></div></footer>
+    <footer className="site-footer container"><Logo /><div><Link href="/terminos">Términos</Link><Link href="/privacidad">Privacidad</Link><a href={`mailto:${SUPPORT_EMAIL}`}>Contacto</a>{BILLING_ENABLED && <><Link href="/arrepentimiento">Botón de arrepentimiento</Link><Link href="/baja">Botón de baja de servicio</Link></>}</div></footer>
   </div>;
 }

@@ -3,14 +3,14 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { PageHeading } from "../components/ui";
-import { EMAIL_ACCESS } from "../lib/config";
+import { BILLING_ENABLED, EMAIL_ACCESS } from "../lib/config";
 import { Sk } from "../components/Skeletons";
 import { getPlan } from "../services/data";
 import { useAuth } from "../features/auth/AuthProvider";
 import { ContactCard } from "../components/ContactCard";
 export default function Settings() {
   const { session } = useAuth();
-  const plan = useQuery({ queryKey: ["plan"], queryFn: getPlan });
+  const plan = useQuery({ queryKey: ["plan"], queryFn: getPlan, enabled: BILLING_ENABLED });
   return (
     <>
       <PageHeading
@@ -32,7 +32,7 @@ export default function Settings() {
           </Link>
         )}
       </section>
-      <section className="form-panel settings-plan">
+      {BILLING_ENABLED && <section className="form-panel settings-plan">
         <div>
         <span className="eyebrow">Tu plan actual</span>
         <h2>
@@ -51,7 +51,7 @@ export default function Settings() {
         </p>
         </div>
         <Link className="btn btn-outline" href="/dashboard/billing">Ver planes y facturación</Link>
-      </section>
+      </section>}
       <section className="form-panel">
         <h2>Tus datos</h2>
         <p>

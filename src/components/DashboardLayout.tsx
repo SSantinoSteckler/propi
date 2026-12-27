@@ -10,10 +10,11 @@ import { Menu } from "lucide-react";
 import { Logo } from "./ui";
 import { Sk } from "./Skeletons";
 import { getProfile, getPlan } from "../services/data";
+import { BILLING_ENABLED } from "../lib/config";
 import { db } from "../lib/supabase";
 import { useProfileAvatar } from "../hooks/useProfileAvatar";
 import { ThemeToggle } from "../features/theme/ThemeProvider";
-const links = [
+const allLinks = [
   ["", "Resumen"],
   ["productos", "Mis productos"],
   ["colecciones", "Colecciones"],
@@ -23,13 +24,14 @@ const links = [
   ["billing", "Planes y facturación"],
   ["configuracion", "Configuración"],
 ] as const;
+const links = allLinks.filter(([path]) => BILLING_ENABLED || path !== "billing");
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const profile = useQuery({ queryKey: ["profile"], queryFn: getProfile });
-  const plan = useQuery({ queryKey: ["plan"], queryFn: getPlan });
+  const plan = useQuery({ queryKey: ["plan"], queryFn: getPlan, enabled: BILLING_ENABLED });
   const avatar = useProfileAvatar(profile.data);
   const [failedAvatar, setFailedAvatar] = useState<string>();
   const [open, setOpen] = useState(false);
@@ -71,7 +73,7 @@ export default function DashboardLayout({
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <div className="plan-notice">
+          {BILLING_ENABLED && <div className="plan-notice">
             <strong>
               Tu plan {plan.isLoading ? <Sk inline w={34} h={10} /> : plan.data?.plan === "pro" ? "Premium" : "Free"}
             </strong>
@@ -85,7 +87,7 @@ export default function DashboardLayout({
             <Link href="/dashboard/billing">
               Ver mi plan <span aria-hidden="true">↗</span>
             </Link>
-          </div>
+          </div>}
           <button
             className="logout"
             onClick={async () => {

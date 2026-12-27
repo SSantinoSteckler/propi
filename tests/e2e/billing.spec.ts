@@ -1,6 +1,7 @@
 ﻿import { test, expect } from './fixtures';
 import type { Page } from '@playwright/test';
 import type { BillingStatus } from '../../src/lib/billing/types';
+const paid=process.env.NEXT_PUBLIC_BILLING==='1';
 const free:BillingStatus={catalog:{name:'Cato Premium',amount:14900,currency:'ARS'},available:true,entitlements:{plan:'free',premium:false,access_until:null},agreement:null,payments:[]};
 // Network fixtures only in the browser test. Never authenticate or charge a real account.
 async function login(page:Page,state:()=>BillingStatus){
@@ -23,10 +24,25 @@ async function login(page:Page,state:()=>BillingStatus){
  await page.goto('about:blank');
  await page.goto(`/login/callback#access_token=${jwt}&refresh_token=test-refresh&expires_in=3600&token_type=bearer`);
  await expect(page).toHaveURL('/dashboard');
+ if(!paid)return;
  await page.goto('/dashboard/billing');
  await expect(page.getByRole('heading',{name:'Planes y facturación'})).toBeVisible();
 }
+test('lanzamiento gratuito: sin rastros de pago y sin contrataciones',async({page})=>{
+ test.skip(paid,'Solo con los planes pagos apagados.');
+ await login(page,()=>({...free,entitlements:{plan:'pro',premium:true,access_until:null}}));
+ await expect(page.getByText(/Premium|facturación|Tu plan/i)).toHaveCount(0);
+ await page.goto('/dashboard/portfolio');
+ await expect(page.getByLabel(/Color principal/)).toBeEnabled();
+ await expect(page.getByLabel(/Portada personalizada/)).toBeEnabled();
+ await page.goto('/dashboard/configuracion');
+ await expect(page.getByRole('heading',{name:'Tu cuenta'})).toBeVisible();
+ await expect(page.getByText(/Premium|facturación|Tu plan/i)).toHaveCount(0);
+ for(const path of ['/dashboard/billing','/dashboard/billing/return']){await page.goto(path);await expect(page).toHaveURL(/\/dashboard$/);}
+ for(const path of ['/','/terminos']){await page.goto(path);await expect(page.getByText(/Premium|Mercado Pago/i)).toHaveCount(0);}
+});
 test('facturación Free: precio, email explícito y checkout oficial sin duplicar clics',async({page})=>{
+ test.skip(!paid,'Solo con los planes pagos activos.');
  await login(page,()=>free);
  await expect(page.getByRole('heading',{name:'Free',exact:true})).toBeVisible();
  await expect(page.locator('.billing-price')).toContainText('14.900');
@@ -42,6 +58,7 @@ test('facturación Free: precio, email explícito y checkout oficial sin duplica
  await expect(page).toHaveURL(/mercadopago\.com\.ar\/subscriptions\/checkout/); expect(requests).toBe(1);
 });
 test('retorno pendiente no activa Premium y cancelación conserva cobertura pagada',async({page})=>{
+ test.skip(!paid,'Solo con los planes pagos activos.');
  let state:BillingStatus={...free,agreement:{id:'agreement',amount:14900,currency:'ARS',status:'authorized',creation_state:'ready',next_payment_date:null,last_synced_at:null,sync_error:false}};
  await login(page,()=>state);
  await page.goto('/dashboard/billing/return');
@@ -65,6 +82,7 @@ test('retorno pendiente no activa Premium y cancelación conserva cobertura paga
 });
 
 test('pago sin terminar: vuelve a pedir el email sin avisos ni cancelación',async({page})=>{
+ test.skip(!paid,'Solo con los planes pagos activos.');
  const state:BillingStatus={...free,agreement:{id:'agreement',amount:50,currency:'ARS',status:'pending',creation_state:'ready',next_payment_date:null,last_synced_at:null,sync_error:true}};
  await login(page,()=>state);
  const email=page.getByLabel('Email de tu cuenta de Mercado Pago'); await expect(email).toHaveValue(''); await expect(email).toBeEnabled();

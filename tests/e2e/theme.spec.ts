@@ -13,7 +13,7 @@ test("alterna paletas y conserva la elección en navegación, recarga y HTML del
       return channels.map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
         .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
     };
-    return [".stage", ".shelf", ".facts", ".pricing"].map((selector) => {
+    return [".stage", ".shelf", ".facts", ".closing"].map((selector) => {
       const style = getComputedStyle(document.querySelector(selector)!);
       const values = [luminance(style.color), luminance(style.backgroundColor)].sort((a, b) => b - a);
       return (values[0] + 0.05) / (values[1] + 0.05);
