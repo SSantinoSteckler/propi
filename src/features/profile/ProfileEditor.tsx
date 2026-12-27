@@ -26,7 +26,7 @@ import {
 } from "../../services/data";
 import { useProfileAvatar } from "../../hooks/useProfileAvatar";
 import { ThemeToggle } from "../theme/ThemeProvider";
-import { errorMessage, copyLink, siteUrl } from "../../lib/utils";
+import { errorMessage, copyLink, siteUrl, storeSlug } from "../../lib/utils";
 import { Button, ErrorBox, Logo, PageHeading } from "../../components/ui";
 import { FormSkeleton } from "../../components/Skeletons";
 type Values = z.infer<typeof profileSchema>;
@@ -47,6 +47,7 @@ export default function ProfileEditor({
     register,
     reset,
     watch,
+    setValue,
     handleSubmit,
     formState: { errors },
   } = useForm<Values>({
@@ -67,7 +68,7 @@ export default function ProfileEditor({
   useEffect(() => {
     if (profile.data && initializedProfile.current !== profile.data.id) {
       initializedProfile.current = profile.data.id;
-      reset({ ...profile.data, username: profile.data.username || "" });
+      reset({ ...profile.data, username: profile.data.username || storeSlug(profile.data.agency || "") });
       setStep(profile.data.onboarding_step);
     }
   }, [profile.data, reset]);
@@ -94,6 +95,8 @@ export default function ProfileEditor({
         : step === 2
           ? ["agency", "instagram", "website"]
           : ["username", "color", "show_closed"];
+    // Enter puede avanzar sin salir del campo: normalizar también acá.
+    if (step === 3) setValue("username", storeSlug(watch("username") || ""));
     const values = watch();
     const shape = profileSchema.pick(
       Object.fromEntries(keys.map((k) => [k, true])) as Record<
@@ -111,6 +114,8 @@ export default function ProfileEditor({
         ...Object.fromEntries(keys.map((k) => [k, values[k]])),
         onboarding_step: Math.min(step + 1, 4),
       });
+      if (step === 2 && !values.username)
+        setValue("username", storeSlug(values.agency));
       setStep(Math.min(step + 1, 4));
     } catch {
       /* mutation handles error */
@@ -268,13 +273,28 @@ export default function ProfileEditor({
         )}
         {(!onboarding || step === 3) && (
           <section>
-            <h2>Un enlace que habla de vos.</h2>
-            <p>Elegí cómo te van a encontrar tus clientes.</p>
-            {input("username", "Nombre de usuario", "text", "nombre-apellido")}
+            <h2>El link de tu tienda.</h2>
+            <p>Es la dirección que vas a compartir con tus clientes. Usá el nombre de tu tienda.</p>
+            <label>
+              Nombre de tu tienda en el link
+              <input
+                type="text"
+                placeholder="mi-tienda"
+                autoCapitalize="none"
+                spellCheck={false}
+                {...register("username", {
+                  onBlur: (event) =>
+                    setValue("username", storeSlug(event.target.value)),
+                })}
+              />
+              {errors.username && (
+                <small className="field-error">{errors.username.message}</small>
+              )}
+            </label>
             <div className="url-preview">
               <Globe size={16} />
               {siteUrl().replace(/^https?:\/\//, "")}/
-              {watch("username") || "tu-nombre"}
+              {storeSlug(watch("username") || "") || "mi-tienda"}
             </div>
             <div className="form-grid">
               <label>

@@ -30,7 +30,7 @@ test("registro → tienda → producto → catálogo → colección", async ({
   ).toBeVisible();
   await page.getByLabel("Nombre de la tienda").fill("Tienda E2E");
   await page.getByRole("button", { name: "Guardar y continuar" }).click();
-  await page.getByLabel("Nombre de usuario", { exact: true }).fill(username);
+  await page.getByLabel("Nombre de tu tienda en el link", { exact: true }).fill(username);
   await page.getByRole("button", { name: "Guardar y continuar" }).click();
   await page.getByRole("link", { name: "Cargar mi primer producto" }).click();
   await page

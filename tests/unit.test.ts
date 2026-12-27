@@ -7,11 +7,17 @@ import {
   usernameSchema,
   reserved,
 } from "../src/lib/validation";
-import { errorMessage, price, slugify, whatsapp } from "../src/lib/utils";
+import { errorMessage, price, slugify, storeSlug, whatsapp } from "../src/lib/utils";
 import { publicMetadata, serializeJsonLd } from "../src/lib/seo";
 test.describe("identidad y validación", () => {
   test("genera slugs legibles sin acentos ni caracteres de ruta", () => {
     expect(slugify("PH en Núñez / terraza")).toBe("ph-en-nunez-terraza");
+  });
+  test("arma el link con el nombre de la tienda", () => {
+    expect(storeSlug("  Celulares Núñez & Cía. ")).toBe("celulares-nunez-cia");
+    const long = storeSlug("a".repeat(47) + " tienda");
+    expect(long).toBe("a".repeat(47));
+    expect(usernameSchema.safeParse(long).success).toBe(true);
   });
   test("rechaza nombres de ruta reservados y slugs inválidos", () => {
     for (const value of [...reserved, "A B", "../admin", "ab", "a--b"])

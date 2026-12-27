@@ -7,6 +7,8 @@ export const slugify = (s: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+/** Nombre de tienda para el link: hasta 48 caracteres, sin guion final. */
+export const storeSlug = (s: string) => slugify(s).slice(0, 48).replace(/-$/, "");
 export const price = (value: number, currency = "USD") =>
   `${currency === "USD" ? "USD" : "$"} ${new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 }).format(value)}`;
 export const area = (value: number) =>
@@ -49,7 +51,7 @@ export function errorMessage(error: unknown) {
   const known = KNOWN_ERRORS.find(([pattern]) => pattern.test(msg));
   if (known) return known[1];
   if (/unique|duplicate/i.test(msg))
-    return "Ese nombre de usuario o enlace ya está en uso. Elegí otro.";
+    return "Ese link ya está en uso. Probá con otro, por ejemplo sumando tu ciudad.";
   // Database rules raise P0001 with Spanish copy; other coded errors are technical.
   const code =
     typeof error === "object" && error && "code" in error
