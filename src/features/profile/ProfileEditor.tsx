@@ -28,6 +28,7 @@ import { useProfileAvatar } from "../../hooks/useProfileAvatar";
 import { ThemeToggle } from "../theme/ThemeProvider";
 import { errorMessage, copyLink, siteUrl } from "../../lib/utils";
 import { Button, ErrorBox, Logo, PageHeading } from "../../components/ui";
+import { FormSkeleton } from "../../components/Skeletons";
 type Values = z.infer<typeof profileSchema>;
 export default function ProfileEditor({
   onboarding = false,
@@ -51,7 +52,7 @@ export default function ProfileEditor({
   } = useForm<Values>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      color: "#24594c",
+      color: "#203859",
       show_closed: false,
       professional_mode: "independiente",
       website: "",
@@ -91,15 +92,7 @@ export default function ProfileEditor({
       step === 1
         ? ["first_name", "last_name", "bio", "city", "province", "whatsapp"]
         : step === 2
-          ? [
-              "agency",
-              "professional_mode",
-              "license",
-              "jurisdiction",
-              "responsible_broker",
-              "instagram",
-              "website",
-            ]
+          ? ["agency", "instagram", "website"]
           : ["username", "color", "show_closed"];
     const values = watch();
     const shape = profileSchema.pick(
@@ -154,7 +147,7 @@ export default function ProfileEditor({
   );
   if (profile.isError) return <ErrorBox error={profile.error} />;
   if (profile.isLoading)
-    return <div className="skeleton page">Cargando tu perfil…</div>;
+    return <div className={onboarding ? "onboarding container sk-onboarding" : undefined}><FormSkeleton label="Cargando tu perfil…" fields={6} heading /></div>;
   return (
     <div className={onboarding ? "onboarding container" : "profile-editor"}>
       {onboarding && (
@@ -167,16 +160,16 @@ export default function ProfileEditor({
             </div>
           </div>
           <div className="onboarding-intro">
-            <span className="eyebrow">HAGAMOS LUGAR A TU HISTORIA</span>
-            <h1>Tu portfolio, paso a paso.</h1>
-            <p>Lo esencial para que tus próximos clientes te conozcan.</p>
+            <span className="eyebrow">TU VIDRIERA EMPIEZA ACÁ</span>
+            <h1>Tu catálogo, paso a paso.</h1>
+            <p>Prepará tu tienda para compartirla con tus clientes.</p>
           </div>
           <div className="stepper">
             {[
               "Sobre vos",
-              "Tu profesión",
+              "Tu tienda",
               "Tu enlace",
-              "Primera propiedad",
+              "Primer producto",
             ].map((s, i) => (
               <button
                 key={s}
@@ -194,8 +187,8 @@ export default function ProfileEditor({
       )}
       {!onboarding && (
         <PageHeading
-          title="Mi portfolio"
-          description="Tu identidad profesional. Siempre actualizada."
+          title="Mi tienda"
+          description="Tu marca y tus datos de contacto, siempre actualizados."
           action={
             profile.data?.published ? (
               <Link
@@ -203,7 +196,7 @@ export default function ProfileEditor({
                 href={`/${profile.data.username}`}
                 target="_blank"
               >
-                Ver portfolio <ExternalLink size={16} />
+                Ver catálogo <ExternalLink size={16} />
               </Link>
             ) : undefined
           }
@@ -224,15 +217,15 @@ export default function ProfileEditor({
         {(!onboarding || step === 1) && (
           <section>
             <h2>Primero, presentate.</h2>
-            <p>Estos datos se van a mostrar en tu portfolio público.</p>
+            <p>Estos datos se van a mostrar en tu catálogo público.</p>
             <label className="upload-avatar">
               {avatar ? (
-                <img src={avatar} alt="Tu foto profesional" />
+                <img src={avatar} alt="Logo o foto de tu tienda" />
               ) : (
                 <Camera size={28} />
               )}
               <span>
-                {uploading ? "Subiendo…" : "Subir foto profesional"}
+                {uploading ? "Subiendo…" : "Subir logo o foto"}
                 <small>JPG, PNG o WebP · Hasta 8 MB</small>
               </span>
               <input
@@ -253,7 +246,7 @@ export default function ProfileEditor({
               Tu presentación
               <textarea
                 rows={3}
-                placeholder="Contá quién sos y cómo acompañás a tus clientes…"
+                placeholder="Contá qué productos ofrecés y cómo atendés a tus clientes…"
                 {...register("bio")}
               />
               {errors.bio && (
@@ -264,28 +257,10 @@ export default function ProfileEditor({
         )}
         {(!onboarding || step === 2) && (
           <section>
-            <h2>Tu identidad profesional.</h2>
-            <p>
-              Completá la información que corresponda a tu actividad y
-              jurisdicción.
-            </p>
+            <h2>Tu tienda.</h2>
+            <p>Mostrá tu nombre comercial y tus canales de contacto.</p>
             <div className="form-grid">
-              {input("agency", "Inmobiliaria (opcional)")}
-              <label>
-                Modalidad profesional
-                <select {...register("professional_mode")}>
-                  <option value="independiente">Agente independiente</option>
-                  <option value="corredor">
-                    Corredor con matrícula propia
-                  </option>
-                  <option value="colaborador">
-                    Colaborador de corredor responsable
-                  </option>
-                </select>
-              </label>
-              {input("license", "Matrícula")}
-              {input("jurisdiction", "Colegio / jurisdicción")}
-              {input("responsible_broker", "Nombre del corredor responsable")}
+              {input("agency", "Nombre de la tienda")}
               {input("instagram", "Instagram", "text", "tu.usuario")}
               {input("website", "Sitio web (opcional)", "url", "https://…")}
             </div>
@@ -304,7 +279,7 @@ export default function ProfileEditor({
             <div className="form-grid">
               <label>
                 Color principal{" "}
-                {plan.data?.plan !== "pro" && <small>Disponible en Pro</small>}
+                {plan.data?.plan !== "pro" && <small>Disponible en Premium</small>}
                 <input
                   type="color"
                   disabled={plan.data?.plan !== "pro"}
@@ -313,7 +288,7 @@ export default function ProfileEditor({
               </label>
               <label>
                 Portada personalizada{" "}
-                {plan.data?.plan !== "pro" && <small>Disponible en Pro</small>}
+                {plan.data?.plan !== "pro" && <small>Disponible en Premium</small>}
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
@@ -324,7 +299,7 @@ export default function ProfileEditor({
             </div>
             <label className="checkbox-label">
               <input type="checkbox" {...register("show_closed")} />
-              Mostrar también propiedades vendidas y alquiladas
+              Mostrar también productos agotados
             </label>
           </section>
         )}
@@ -333,13 +308,13 @@ export default function ProfileEditor({
             <span className="feature-icon">
               <Check />
             </span>
-            <h2>Ahora, tu primera propiedad.</h2>
+            <h2>Ahora, tu primer producto.</h2>
             <p>
-              Tu perfil ya tiene forma. Sumá una propiedad y, cuando esté todo
-              listo, publicá tu portfolio desde el panel.
+              Tu tienda ya tiene forma. Sumá un producto y, cuando esté todo
+              listo, publicá tu catálogo desde el panel.
             </p>
-            <Link className="btn" href="/dashboard/propiedades/nueva">
-              Cargar mi primera propiedad <ArrowRight size={16} />
+            <Link className="btn" href="/dashboard/productos/nueva">
+              Cargar mi primer producto <ArrowRight size={16} />
             </Link>
             <Link className="text-link" href="/dashboard">
               Ir a mi panel
@@ -374,13 +349,13 @@ export default function ProfileEditor({
           <div>
             <h2>
               {profile.data?.published
-                ? "Tu portfolio está publicado"
+                ? "Tu catálogo está publicado"
                 : "Todo listo para salir al mundo"}
             </h2>
             <p>
               {profile.data?.published
-                ? "Cualquier persona con tu enlace puede visitar el portfolio."
-                : "Guardá todos tus datos antes de publicar tu portfolio."}
+                ? "Cualquier persona con tu enlace puede visitar el catálogo."
+                : "Guardá todos tus datos antes de publicar tu catálogo."}
             </p>
           </div>
           <div className="inline-actions">
@@ -392,8 +367,8 @@ export default function ProfileEditor({
               }
             >
               {profile.data?.published
-                ? "Despublicar portfolio"
-                : "Publicar portfolio"}
+                ? "Despublicar catálogo"
+                : "Publicar catálogo"}
             </Button>
             {profile.data?.published && (
               <Button

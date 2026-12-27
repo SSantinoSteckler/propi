@@ -18,10 +18,10 @@ async function login(page:Page,state:()=>BillingStatus){
  });
  await page.route('**/api/billing/status*',route=>route.fulfill({json:state()}));
  await page.goto('/login');
- test.skip(await page.getByRole('button',{name:'Ingresar',exact:true}).isDisabled(),'La configuración pública de Supabase es necesaria para inicializar su SDK; el tráfico se simula en estas pruebas.');
- await page.getByLabel('Email',{exact:true}).fill(user.email);
- await page.getByLabel('Contraseña',{exact:true}).fill('ClavePrueba!2026');
- await page.getByRole('button',{name:'Ingresar',exact:true}).click();
+ test.skip(await page.getByRole('button',{name:'Continuar con Google'}).isDisabled(),'La configuración pública de Supabase es necesaria para inicializar su SDK; el tráfico se simula en estas pruebas.');
+ // Retorno de Google con una sesión simulada: el único ingreso disponible en producción.
+ await page.goto('about:blank');
+ await page.goto(`/login/callback#access_token=${jwt}&refresh_token=test-refresh&expires_in=3600&token_type=bearer`);
  await expect(page).toHaveURL('/dashboard');
  await page.goto('/dashboard/billing');
  await expect(page.getByRole('heading',{name:'Planes y facturación'})).toBeVisible();
@@ -38,7 +38,7 @@ test('facturación Free: precio, email explícito y checkout oficial sin duplica
   await route.fulfill({json:{checkout_url:'https://www.mercadopago.com.ar/subscriptions/checkout?preapproval_id=test-only'}});
  });
  await page.route('https://www.mercadopago.com.ar/**',route=>route.fulfill({contentType:'text/html',body:'<h1>Checkout simulado exclusivamente en el test</h1>'}));
- await page.getByRole('button',{name:'Contratar Premium'}).click();
+ await page.getByRole('button',{name:'Continuar con Mercado Pago'}).click();
  await expect(page).toHaveURL(/mercadopago\.com\.ar\/subscriptions\/checkout/); expect(requests).toBe(1);
 });
 test('retorno pendiente no activa Premium y cancelación conserva cobertura pagada',async({page})=>{
@@ -64,3 +64,18 @@ test('retorno pendiente no activa Premium y cancelación conserva cobertura paga
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
+test('pago sin terminar: vuelve a pedir el email sin avisos ni cancelación',async({page})=>{
+ const state:BillingStatus={...free,agreement:{id:'agreement',amount:50,currency:'ARS',status:'pending',creation_state:'ready',next_payment_date:null,last_synced_at:null,sync_error:true}};
+ await login(page,()=>state);
+ const email=page.getByLabel('Email de tu cuenta de Mercado Pago'); await expect(email).toHaveValue(''); await expect(email).toBeEnabled();
+ await expect(page.getByText(/sin completar|contratación anterior|verificación pendiente/)).toHaveCount(0);
+ await expect(page.getByRole('button',{name:/Cancelar|Descartar/})).toHaveCount(0);
+ await page.route('**/api/billing/subscribe',async route=>{
+  expect(route.request().postDataJSON()).toEqual({payer_email:'otro-email@example.invalid'});
+  await route.fulfill({json:{checkout_url:'https://www.mercadopago.com.ar/subscriptions/checkout?preapproval_id=test-retry'}});
+ });
+ await page.route('https://www.mercadopago.com.ar/**',route=>route.fulfill({contentType:'text/html',body:'<h1>Checkout simulado</h1>'}));
+ await email.fill('otro-email@example.invalid');
+ await page.getByRole('button',{name:'Continuar con Mercado Pago'}).click();
+ await expect(page).toHaveURL(/preapproval_id=test-retry/);
+});

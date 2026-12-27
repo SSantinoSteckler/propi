@@ -75,7 +75,7 @@ export async function saveProperty(data: Partial<Property>, id?: string) {
           .from("properties")
           .insert({
             ...row,
-            slug: `${slugify(data.title || "propiedad").slice(0, 70)}-${crypto.randomUUID().slice(0, 8)}`,
+            slug: `${slugify(data.title || "producto").slice(0, 70)}-${crypto.randomUUID().slice(0, 8)}`,
           })
           .select()
           .single(),
@@ -94,7 +94,7 @@ export async function deleteProperty(id: string) {
       .remove(images.map((i) => i.path));
     if (error)
       throw new Error(
-        "La propiedad se eliminó, pero quedó pendiente borrar sus archivos. El operador debe revisar la limpieza de Storage.",
+        "El producto se eliminó, pero no pudimos borrar todas sus fotos. Escribinos si necesitás que las quitemos.",
       );
   }
 }
@@ -242,6 +242,6 @@ export async function removePropertyImage(image: PropertyImage) {
   const { error } = await db().storage.from("media").remove([image.path]);
   if (error)
     throw new Error(
-      "La foto se retiró de la propiedad, pero quedó pendiente borrar el archivo de Storage.",
+      "La foto se quitó del producto, pero no pudimos borrar el archivo. Escribinos si necesitás que lo quitemos.",
     );
 }

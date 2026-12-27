@@ -1,12 +1,4 @@
-import { Loading } from "@/components/ui";
+import { DashboardSkeleton } from "@/components/Skeletons";
 export default function LoadingPage() {
-  return (
-    <div
-      className="container section"
-      role="status"
-      aria-label="Cargando página"
-    >
-      <Loading />
-    </div>
-  );
+  return <DashboardSkeleton />;
 }

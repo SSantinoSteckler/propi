@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, BedDouble, Expand, MapPin } from "lucide-react";
 import type { Property } from "../types/domain";
 import { area, price, statusLabel } from "../lib/utils";
 export function PropertyCard({
@@ -40,7 +39,7 @@ export function PropertyCard({
             : statusLabel[p.status]}
         </span>
         <span className="card-arrow">
-          <ArrowUpRight size={18} />
+          <span aria-hidden="true">↗</span>
         </span>
       </div>
       <div className="property-info">
@@ -51,16 +50,13 @@ export function PropertyCard({
         </div>
         <h3>{p.title}</h3>
         <p className="property-location">
-          <MapPin size={13} />
           {[p.neighborhood, p.city].filter(Boolean).join(", ")}
         </p>
         <div className="property-features">
           <span>
-            <BedDouble size={15} />
             {p.bedrooms} dorm.
           </span>
           <span>
-            <Expand size={14} />
             {area(p.total_area)}
           </span>
           <span>{p.rooms} amb.</span>

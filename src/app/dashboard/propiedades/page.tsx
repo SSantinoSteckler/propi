@@ -1,1 +1,1 @@
-export { default } from "@/features/properties/Properties";
+export { default } from "@/features/products/Products";

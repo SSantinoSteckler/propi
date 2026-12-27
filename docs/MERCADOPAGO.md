@@ -105,6 +105,8 @@ La tabla y las funciones administrativas se crean en **`supabase/migrations/2026
 
 Fuentes: [claves y privilegios de Supabase](https://supabase.com/docs/guides/api/api-keys), [códigos de error PostgREST](https://docs.postgrest.org/en/stable/references/errors.html).
 
+El administrador requiere entorno y vendedor explícitos por variables o flags. La preparación del vendedor real y el SQL pendiente se describen en [MERCADOPAGO-PLAN-REAL.md](MERCADOPAGO-PLAN-REAL.md). La migración `202610200004_plan_registry_scope.sql` amplía únicamente el registro administrativo; no ejecutarla automáticamente.
+
 El comando sin opciones **solo valida** un plan existente. Necesita la migración aplicada y configuración de Supabase, vendedor y URL. No necesita el ID de plan si se lo va a crear explícitamente.
 
 ```powershell
@@ -124,11 +126,13 @@ npm.cmd run billing:plan -- --create
 
 El ID devuelto se guarda en `public.billing_plan_registry` antes del GET de verificación. Si ese GET falla, la siguiente ejecución reutiliza el ID guardado. Sin opciones, el comando solo consulta y valida; no crea filas ni modifica el registro. `--dry-run` muestra el cuerpo previsto y los nombres de configuración faltantes sin consultar Supabase ni Mercado Pago; un `back_url: null` indica que todavía falta definir la URL y **no se enviaría a la API**.
 
-Para verificar el vendedor de prueba antes de autorizar la creación, `--verify-seller` hace solamente `GET /users/me`, sin consultar Supabase ni crear planes. Muestra únicamente ID, sitio y presencia de `test_user` en los tags devueltos por el proveedor. Exige sitio argentino `MLA` y ese marcador para informar confirmación; si falta el marcador, no presupone que la cuenta sea ficticia. Contrastá además el ID con el User ID del vendedor en Mercado Pago Developers → Cuentas de prueba. Si una variable del proceso reemplaza el token declarado en `.env.local`, la consulta se cancela. El prefijo del token por sí solo no identifica una cuenta ficticia; no compartir el token ni respuestas completas del perfil.
+`--verify-seller` hace solamente `GET /users/me`, sin consultar Supabase ni crear planes. Exige que ID, país MLA y marcador ficticio coincidan con `MERCADOPAGO_SELLER_ID` y `MERCADOPAGO_ENVIRONMENT` (o los flags `--seller-id` y `--environment`). Producción rechaza vendedores ficticios y test exige el vendedor ficticio autorizado. Un token del proceso que difiera de `.env.local` cancela cualquier operación con Mercado Pago. El prefijo del token no prueba la identidad. `--search` verifica esa misma identidad y recorre la búsqueda de planes por GET, sin escrituras.
+
+Las filas nuevas usan `premium:<entorno>:<vendedor>` y locks separados. La fila anterior `premium` se conserva como legacy, sin inferir vendedor. `--create` busca antes de crear; un candidato compatible se reutiliza, varios o uno incompatible detienen la operación. `--adopt` nunca reemplaza un ID ya registrado. Un ID ficticio que siga configurado localmente no se ignora al preparar producción: se rechaza.
 
 Para comprobar la creación, ejecutar `npm.cmd run billing:plan` después de configurar el ID: hace `GET /preapproval_plan/{id}` y verifica vendedor, estado `active`, nombre `Propi Premium`, ARS 14.900, frecuencia mensual sin prueba gratuita ni fecha de fin, y URL de retorno exacta. El mensaje `Plan validado` confirma esas comprobaciones; no confirma un cobro ni una suscripción de comprador. También puede revisarse el ID desde la cuenta vendedora en Mercado Pago. Referencia: [crear planes mediante la API oficial](https://www.mercadopago.com.ar/developers/es/reference/online-payments/subscriptions/create-preapproval-plan/post).
 
-El precio de referencia no modifica planes existentes en Mercado Pago automáticamente. Para cambiarlo, registrar/adoptar un plan compatible y desplegar catálogo y ID juntos; probar la nueva contratación antes de habilitarla públicamente.
+El precio de referencia no modifica planes existentes en Mercado Pago automáticamente. Para cambiarlo, revisar primero la estrategia de actualización del catálogo y del registro (el administrador no sobrescribe un ID registrado); probar la nueva contratación antes de habilitarla públicamente.
 
 ## Endpoints y flujo
 

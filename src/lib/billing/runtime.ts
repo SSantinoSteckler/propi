@@ -5,7 +5,7 @@ import { mp, ProviderError, withProviderBudget } from "../mercadopago/client";
 import { readAuthorizedPayments, type InvoiceSearchPage } from "../mercadopago/authorized-payments";
 import { SITE_URL } from "../config";
 import catalog from "./catalog.json";
-import { reservedCreation } from "./creation";
+import { reservedCreation, retireUnpaidCheckout } from "./creation";
 import { checkoutOffer } from "./checkout-offer";
 import { processBillingEvent, type BillingEvent } from "./event-processing";
 import { billingScope, assertScopeOwner, assertSeller, assertAgreementScope, scopedQuery, billingReturnUrl, billingTable, type BillingTable } from "./scope";
@@ -117,21 +117,24 @@ export async function subscribe(owner: string, payerEmail: string, db = adminDb(
     const entitlement = await getUserEntitlements(owner, db);
     if (entitlement.premium) throw new BillingError("ALREADY_PREMIUM");
     const seller = await sellerId();
-    let a = await currentAgreement(db, owner);
+    const a = await currentAgreement(db, owner);
     if (a && a.creation_state !== "failed" && !["cancelled","canceled"].includes(a.status)) {
-      if (Number(a.amount) !== offer.catalog.amount) throw new BillingError("CHECKOUT_PRICE_CHANGED",409);
       // Never repeat an ambiguous POST, even after its lease expires.
       const remote = await remoteFor(a, db);
       if (!remote) throw new BillingError("AWAITING_RECONCILIATION");
-      await applyRemote(db, a, remote, token, seller);
-      if (remote.status === "pending") return { checkout_url: checkoutUrl(remote.init_point) };
-      throw new BillingError("EXISTING_SUBSCRIPTION");
+      validateSubscription(remote, a, seller);
+      const retired = await retireUnpaidCheckout({
+        read: () => mp<MPSubscription>(`/preapproval/${encodeURIComponent(remote.id)}`),
+        cancel: (s) => mp(`/preapproval/${encodeURIComponent(s.id)}`, "PUT", { status: "cancelled" }, `cancel-${a.id}`),
+        apply: (s) => applyRemote(db, a, s, token, seller),
+      });
+      if (!retired) throw new BillingError("EXISTING_SUBSCRIPTION");
+      // A payment approved while retiring the checkout must not be charged again.
+      if ((await getUserEntitlements(owner, db)).premium) throw new BillingError("ALREADY_PREMIUM");
     }
     const plan = await mp<MPPlan>(`/preapproval_plan/${encodeURIComponent(process.env.MERCADOPAGO_PRO_PLAN_ID!)}`);
     const scope = billingScope(), returnUrl = billingReturnUrl(SITE_URL);
-    const catalogReturn = process.env.MERCADOPAGO_CATALOG_SITE_URL
-      ? billingReturnUrl(process.env.MERCADOPAGO_CATALOG_SITE_URL) : returnUrl;
-    validatePlan(plan, seller, returnUrl, scope.environment === "test", catalogReturn);
+    validatePlan(plan, seller, returnUrl, scope.environment === "test");
     return reservedCreation({
      reserve: async () => checked(await db.from(billingTable("billing_agreements", billingScope())).insert({ owner_id: owner, catalog_plan_id: plan.id, environment: scope.environment, seller_id: seller,
       amount: offer.catalog.amount, currency: plan.auto_recurring.currency_id }).select().single()) as Agreement,
@@ -184,7 +187,7 @@ export async function status(owner: string, refresh: boolean, db = adminDb()): P
   }
   const scope = billingScope();
   const payments = checked(await scopedQuery(db.from(billingTable("subscription_payments", billingScope())).select("id,amount,currency,status,paid_at,coverage_end"), scope).eq("owner_id", owner).order("created_at", { ascending: false }).limit(50));
-  const priceConflict = a && a.creation_state !== "failed" && !["cancelled","canceled"].includes(a.status) && Number(a.amount) !== offer.catalog.amount;
+  const priceConflict = a && a.creation_state !== "failed" && !["pending","cancelled","canceled"].includes(a.status) && Number(a.amount) !== offer.catalog.amount;
   return { catalog: offer.catalog, temporary_price: offer.temporaryPrice, available: billingAvailable() && !priceConflict, entitlements: await getUserEntitlements(owner, db),
     agreement: a ? { id: a.id, amount: Number(a.amount), currency: a.currency, status: a.status, creation_state: a.creation_state, next_payment_date: a.next_payment_date,
       last_synced_at: a.last_synced_at, sync_error: a.sync_error } : null, payments: payments || [] };

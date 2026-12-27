@@ -1,4 +1,30 @@
 import { z } from "zod";
+// Spanish fallback for every rule without its own message.
+z.setErrorMap((issue, ctx) => {
+  if (issue.code === "too_small")
+    return {
+      message:
+        issue.type === "string"
+          ? `Completá este dato (mínimo ${issue.minimum} caracteres).`
+          : `El valor mínimo es ${issue.inclusive ? issue.minimum : "mayor a " + issue.minimum}.`,
+    };
+  if (issue.code === "too_big")
+    return {
+      message:
+        issue.type === "string"
+          ? `Usá hasta ${issue.maximum} caracteres.`
+          : `El valor máximo es ${issue.maximum}.`,
+    };
+  if (issue.code === "invalid_type")
+    return {
+      message:
+        issue.expected === "number" || issue.expected === "integer"
+          ? "Ingresá un número entero válido."
+          : "Completá este dato.",
+    };
+  if (issue.code === "custom") return { message: ctx.defaultError };
+  return { message: "Revisá este dato." };
+});
 export const reserved = [
   "dashboard",
   "login",
@@ -14,6 +40,18 @@ export const reserved = [
   "privacidad",
   "terminos",
   "assets",
+  "arrepentimiento",
+  "baja",
+  "demo",
+  "admin",
+  "propi",
+  "soporte",
+  "ayuda",
+  "contacto",
+  "planes",
+  "precios",
+  "blog",
+  "www",
 ];
 export const usernameSchema = z
   .string()
@@ -33,8 +71,8 @@ export const profileSchema = z.object({
   last_name: z.string().min(2, "Ingresá tu apellido.").max(80),
   username: usernameSchema,
   bio: z.string().max(600),
-  city: z.string().min(2),
-  province: z.string().min(2),
+  city: z.string().min(2, "Ingresá tu ciudad o localidad."),
+  province: z.string().min(2, "Ingresá tu provincia."),
   whatsapp: z
     .string()
     .regex(
@@ -50,7 +88,9 @@ export const profileSchema = z.object({
     .string()
     .max(80)
     .regex(/^@?[a-zA-Z0-9._]*$/, "Ingresá solo tu usuario de Instagram."),
-  website: z.union([z.literal(""), z.string().url().startsWith("https://")]),
+  website: z.union([z.literal(""), z.string().url().startsWith("https://")], {
+    errorMap: () => ({ message: "Ingresá la dirección completa, empezando con https://" }),
+  }),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   show_closed: z.boolean(),
 });
@@ -64,30 +104,25 @@ export const propertySchema = z
       .string()
       .min(20, "Contanos un poco más: mínimo 20 caracteres.")
       .max(8000),
-    type: z.enum([
-      "departamento",
-      "casa",
-      "PH",
-      "terreno",
-      "local",
-      "oficina",
-      "otro",
-    ]),
-    operation: z.enum(["venta", "alquiler"]),
+    category: z.enum(["iphone", "celular", "electrodomestico", "accesorio", "otro"]),
+    brand: z.string().min(2, "Ingresá la marca.").max(80),
+    model: z.string().min(2, "Ingresá el modelo.").max(120),
+    condition: z.enum(["nuevo", "semitester", "usado", "reacondicionado"]),
+    storage_gb: z.coerce.number().int().positive().nullable(),
+    ram_gb: z.coerce.number().int().positive().nullable(),
+    power_watts: z.coerce.number().int().positive().nullable(),
+    capacity_liters: z.coerce.number().positive().nullable(),
+    energy_rating: z.string().max(20),
+    battery_health: z.coerce.number().int().min(1).max(100).nullable(),
+    color_name: z.string().max(80),
+    stock: z.coerce.number().int().min(0),
+    warranty_months: z.coerce.number().int().min(0).max(120),
+    box_included: z.boolean(),
+    charger_included: z.boolean(),
+    accessories: z.string().max(500),
+    technical_specs: z.string().max(3000),
     price: z.coerce.number().positive("Ingresá un precio mayor a cero."),
     currency: z.enum(["USD", "ARS"]),
-    province: z.string().min(2),
-    city: z.string().min(2),
-    neighborhood: z.string().max(120),
-    address: z.string().max(240),
-    show_address: z.boolean(),
-    total_area: z.coerce.number().positive(),
-    covered_area: z.coerce.number().min(0),
-    rooms: z.coerce.number().int().min(0),
-    bedrooms: z.coerce.number().int().min(0),
-    bathrooms: z.coerce.number().int().min(0),
-    garages: z.coerce.number().int().min(0),
-    age: z.coerce.number().int().min(0).nullable(),
     status: z.enum([
       "borrador",
       "disponible",
@@ -97,9 +132,9 @@ export const propertySchema = z
       "pausada",
     ]),
   })
-  .refine((v) => v.covered_area <= v.total_area, {
-    path: ["covered_area"],
-    message: "No puede superar la superficie total.",
+  .refine((v) => v.battery_health === null || v.category === "iphone" || v.category === "celular", {
+    path: ["battery_health"],
+    message: "La salud de batería corresponde a celulares.",
   });
 export const reviewSchema = z.object({
   display_name: z.string().min(2).max(80),

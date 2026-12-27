@@ -15,12 +15,12 @@ test('Free sin solicitud no tiene cancelación ni renovación y permite contrata
   expect(billingPresentation(free)).toMatchObject({ open: false, canCancel: false, checkoutPending: false, canCheckout: true });
 });
 
-test('checkout pendiente se cancela como solicitud sin presentarlo como renovación de Free', () => {
+test('checkout sin pagar no se presenta como contratación: permite volver a intentar sin cancelar nada', () => {
   expect(billingPresentation({ ...free, agreement: pending })).toMatchObject({
-    canCancel: true, cancelLabel: 'Cancelar contratación', checkoutPending: true, canCheckout: true,
+    canCancel: false, checkoutPending: true, canCheckout: true, priceConflict: false,
   });
   for (const creation_state of ['creating', 'uncertain'] as const) {
-    expect(billingPresentation({ ...free, agreement: { ...pending, creation_state } })).toMatchObject({ canCheckout: false, canCancel: false });
+    expect(billingPresentation({ ...free, agreement: { ...pending, creation_state } })).toMatchObject({ canCheckout: true, canCancel: false });
   }
   expect(billingPresentation({ ...free, agreement: { ...pending, creation_state: 'failed' } })).toMatchObject({ canCancel: false, canCheckout: true });
 });
@@ -42,9 +42,10 @@ test('Premium pagado permite cancelar renovación; cancelado conserva acceso sin
   }
 });
 
-test('checkout de otro importe puede cancelarse sin habilitar otro checkout ni cambiar importes', () => {
-  const data = { ...free, available: false, agreement: { ...pending, amount: 50 } };
-  expect(billingPresentation(data)).toMatchObject({ priceConflict: true, canCheckout: false, canCancel: true, cancelLabel: 'Cancelar contratación' });
+test('checkout sin pagar de otro importe no bloquea; una suscripción autorizada de otro importe sí', () => {
+  const data = { ...free, agreement: { ...pending, amount: 50 } };
+  expect(billingPresentation(data)).toMatchObject({ priceConflict: false, canCheckout: true, canCancel: false });
+  expect(billingPresentation({ ...free, available: false, agreement: { ...data.agreement, status: 'authorized' } })).toMatchObject({ priceConflict: true, canCheckout: false, canCancel: true });
   expect(data.agreement.amount).toBe(50);
   expect(billingPresentation({ ...free, available: false })).toMatchObject({ priceConflict: false, canCheckout: false, canCancel: false });
 });

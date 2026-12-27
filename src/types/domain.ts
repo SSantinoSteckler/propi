@@ -30,6 +30,24 @@ export type Property = {
   slug: string;
   title: string;
   description: string;
+  catalog_ready: boolean;
+  category: "iphone" | "celular" | "electrodomestico" | "accesorio" | "otro";
+  brand: string;
+  model: string;
+  condition: "nuevo" | "semitester" | "usado" | "reacondicionado";
+  storage_gb: number | null;
+  ram_gb: number | null;
+  power_watts: number | null;
+  capacity_liters: number | null;
+  energy_rating: string;
+  battery_health: number | null;
+  color_name: string;
+  stock: number;
+  warranty_months: number;
+  box_included: boolean;
+  charger_included: boolean;
+  accessories: string;
+  technical_specs: string;
   type:
     "departamento" | "casa" | "PH" | "terreno" | "local" | "oficina" | "otro";
   operation: "venta" | "alquiler";

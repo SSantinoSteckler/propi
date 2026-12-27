@@ -7,16 +7,30 @@ const require = createRequire(import.meta.url);
 const loadedEnv = require('@next/env').loadEnvConfig(process.cwd());
 const catalog = JSON.parse(await readFile(new URL('../src/lib/billing/catalog.json', import.meta.url), 'utf8'));
 const args = process.argv.slice(2);
+const overrides = {};
+for (const [flag, name] of [['--environment','MERCADOPAGO_ENVIRONMENT'],['--seller-id','MERCADOPAGO_SELLER_ID'],['--site-url','NEXT_PUBLIC_SITE_URL']]) {
+ const index = args.indexOf(flag);
+ if (index >= 0) {
+  if (!args[index+1] || args[index+1].startsWith('--')) throw new Error('Falta el valor de una opción administrativa.');
+  overrides[name] = args[index+1]; args.splice(index,2);
+ }
+}
+const settings = {...process.env,...overrides};
+const environment = settings.MERCADOPAGO_ENVIRONMENT;
+const sellerId = settings.MERCADOPAGO_SELLER_ID;
+const registryKey = `premium:${environment}:${sellerId}`;
+const lockKey = `billing-plan:${registryKey}`;
 if (args.includes('--help')) {
- console.log('billing:plan [--dry-run | --diagnose | --verify-seller | --create | --adopt ID]. --diagnose solo lee el registro de Supabase. --dry-run no hace llamadas externas. --verify-seller solo consulta /users/me. Sin opciones solamente valida un plan existente. --create crea un plan explícitamente; nunca cobra ni crea suscripciones.');
+ console.log('billing:plan [--dry-run | --diagnose | --verify-seller | --search | --create | --adopt ID] [--environment production|test --seller-id ID --site-url ORIGEN_HTTPS]. --search y --verify-seller solo consultan Mercado Pago. --create busca/reutiliza antes de crear; nunca cobra ni crea suscripciones.');
  process.exit(0);
 }
 const create = args.length === 1 && args[0] === '--create';
 const preview = args.length === 1 && args[0] === '--dry-run';
 const verifySeller = args.length === 1 && args[0] === '--verify-seller';
 const diagnose = args.length === 1 && args[0] === '--diagnose';
+const search = args.length === 1 && args[0] === '--search';
 const adopt = args.length === 2 && args[0] === '--adopt' ? args[1] : null;
-if (args.length && !create && !adopt && !preview && !verifySeller && !diagnose) throw new Error('Usá --help para consultar las opciones.');
+if (args.length && !create && !adopt && !preview && !verifySeller && !diagnose && !search) throw new Error('Usá --help para consultar las opciones.');
 const required = ['NEXT_PUBLIC_SUPABASE_URL','SUPABASE_SECRET_KEY','MERCADOPAGO_ACCESS_TOKEN','NEXT_PUBLIC_SITE_URL'];
 function returnUrl(value) {
  const site = new URL(value);
@@ -25,11 +39,13 @@ function returnUrl(value) {
 }
 const planBody = (backUrl) => ({reason:catalog.name,auto_recurring:{frequency:catalog.frequency,frequency_type:catalog.frequencyType,transaction_amount:catalog.amount,currency_id:catalog.currency},back_url:backUrl});
 if (preview) {
- const missing = required.filter(name => !process.env[name]?.trim());
+ const missing = required.filter(name => !settings[name]?.trim());
+ if (!['production','test'].includes(environment)) missing.push('MERCADOPAGO_ENVIRONMENT');
+ if (!/^[1-9][0-9]{0,19}$/.test(sellerId || '')) missing.push('MERCADOPAGO_SELLER_ID');
  let backUrl = null;
- try { if (process.env.NEXT_PUBLIC_SITE_URL) backUrl = returnUrl(process.env.NEXT_PUBLIC_SITE_URL); }
+ try { if (settings.NEXT_PUBLIC_SITE_URL) backUrl = returnUrl(settings.NEXT_PUBLIC_SITE_URL); }
  catch { missing.push('NEXT_PUBLIC_SITE_URL (origen HTTPS inválido)'); }
- console.log(JSON.stringify({mode:'preview',externalRequests:0,accessTokenConfigured:Boolean(process.env.MERCADOPAGO_ACCESS_TOKEN?.trim()),missing,request:{method:'POST',url:'https://api.mercadopago.com/preapproval_plan',body:planBody(backUrl)},idSavedIn:'public.billing_plan_registry',environmentVariable:'MERCADOPAGO_PRO_PLAN_ID'},null,2));
+ console.log(JSON.stringify({mode:'preview',externalRequests:0,accessTokenConfigured:Boolean(process.env.MERCADOPAGO_ACCESS_TOKEN?.trim()),missing,environment,sellerId,registryKey,request:{method:'POST',url:'https://api.mercadopago.com/preapproval_plan',body:planBody(backUrl)},idSavedIn:'public.billing_plan_registry',environmentVariable:'MERCADOPAGO_PRO_PLAN_ID'},null,2));
  process.exit(0);
 }
 let db, lease, networkCode = null, authenticationHeaders = null, transportDiagnostics = null;
@@ -40,7 +56,8 @@ async function api(path, body) {
   body: body ? JSON.stringify(body) : undefined,
  });
  if (!response.ok) throw new Error(`Mercado Pago respondió HTTP ${response.status}. No se muestran datos sensibles.`);
- return response.json();
+ try { return await response.json(); }
+ catch { throw new Error('Mercado Pago devolvió una respuesta JSON inválida. No se muestra el cuerpo.'); }
 }
 function check(result, operation = 'billing_plan_registry') { return databaseResult(result,operation,networkCode,transportDiagnostics?.response); }
 function connectAdmin() {
@@ -75,7 +92,7 @@ if (diagnose) {
  console.log(JSON.stringify({mode:'diagnose',readOnly:true,runtime,configuration:inspectAdminConfig(process.env,loadedEnv.loadedEnvFiles)},null,2));
  try {
   db = connectAdmin();
-  const registry = check(await db.from('billing_plan_registry').select('key,provider_plan_id,creation_started').eq('key','premium').maybeSingle(),'SELECT public.billing_plan_registry');
+  const registry = check(await db.from('billing_plan_registry').select('key,provider_plan_id,creation_started').eq('key',environment && sellerId ? registryKey : 'premium').maybeSingle(),'SELECT public.billing_plan_registry');
   console.log(JSON.stringify({registryAccessible:true,projectKeyValidatedByApi:true,authenticationHeaders,transport:transportDiagnostics,registryRowExists:Boolean(registry),registeredPlanId:registry?.provider_plan_id || null,creationStarted:registry?.creation_started || false,mutations:0,mercadoPagoRequests:0},null,2));
  } catch (error) {
   console.log(JSON.stringify({authenticationHeaders,transport:transportDiagnostics,projectKeyValidatedByApi:transportDiagnostics?.response?.httpStatus === 401 ? false : null,mutations:0,mercadoPagoRequests:0},null,2));
@@ -83,69 +100,108 @@ if (diagnose) {
  }
  process.exit(process.exitCode || 0);
 }
-if (verifySeller) {
- try {
-  const token = process.env.MERCADOPAGO_ACCESS_TOKEN;
-  // Next omits already-set process variables from file.env; inspect the local
-  // assignment too, so an inherited real-account token cannot bypass this guard.
-  const localContents = loadedEnv.loadedEnvFiles.find(file => file.path === '.env.local')?.contents || '';
-  const localMatch = localContents.match(/^\s*(?:export\s+)?MERCADOPAGO_ACCESS_TOKEN\s*=\s*(?:"([^"]*)"|'([^']*)'|([^#\r\n]*))/m);
-  const localToken = localMatch ? (localMatch[1] ?? localMatch[2] ?? localMatch[3]).trim() : undefined;
-  if (!token?.trim()) throw new Error('Falta configurar MERCADOPAGO_ACCESS_TOKEN.');
-  if (localToken && localToken !== token) throw new Error('El token del entorno difiere de .env.local. Se cancela la consulta para evitar usar otra cuenta.');
-  const seller = await api('/users/me');
-  const testUser = Array.isArray(seller.tags) && seller.tags.includes('test_user');
-  const confirmed = Boolean(seller.id && seller.site_id === 'MLA' && testUser);
-  console.log(JSON.stringify({source:localToken ? '.env.local' : 'environment',method:'GET',endpoint:'/users/me',id:seller.id,site_id:seller.site_id,test_user_tag_present:testUser,argentineTestAccountConfirmed:confirmed,resourcesCreated:0},null,2));
-  if (!confirmed) { console.error('No se confirmó una cuenta de prueba argentina. No crear el plan: contrastá el User ID con Cuentas de prueba en Mercado Pago Developers.'); process.exitCode = 1; }
- } catch {
-  console.error('No se pudo verificar el vendedor. Revisá la conexión y que el token de .env.local no esté reemplazado por otra variable de entorno. No se crearon recursos.');
-  process.exitCode = 1;
+function validateScope() {
+ if (!['production','test'].includes(environment) || !/^[1-9][0-9]{0,19}$/.test(sellerId || '')) throw new Error('Indicá --environment y --seller-id para identificar explícitamente el vendedor.');
+ if ((environment === 'test') !== (sellerId === '3779671542')) throw new Error('El entorno no corresponde al vendedor esperado.');
+ const token = process.env.MERCADOPAGO_ACCESS_TOKEN;
+ const localContents = loadedEnv.loadedEnvFiles.find(file => file.path === '.env.local')?.contents || '';
+ const match = localContents.match(/^\s*(?:export\s+)?MERCADOPAGO_ACCESS_TOKEN\s*=\s*(?:"([^"]*)"|'([^']*)'|([^#\r\n]*))/m);
+ const localToken = match ? (match[1] ?? match[2] ?? match[3]).trim() : undefined;
+ if (!token?.trim() || /\s/.test(token)) throw new Error('Falta el token o contiene espacios.');
+ if (localToken && localToken !== token) throw new Error('El token del entorno difiere de .env.local. Se cancela la consulta para evitar usar otra cuenta.');
+}
+async function verifyIdentity() {
+ validateScope();
+ const seller = await api('/users/me');
+ const testUser = Array.isArray(seller.tags) && seller.tags.includes('test_user');
+ if (String(seller.id) !== sellerId || seller.site_id !== 'MLA' || testUser !== (environment === 'test')) throw new Error('La identidad del token no coincide con el vendedor argentino y el entorno esperados.');
+ return {id:seller.id,site_id:seller.site_id,test_user_tag_present:testUser,environment,identityConfirmed:true};
+}
+function validatePlan(plan, backUrl, expectedId) {
+ const r = plan?.auto_recurring;
+ if (!plan || plan.id !== expectedId || String(plan.collector_id) !== sellerId || plan.reason !== catalog.name || plan.status !== 'active' || plan.back_url !== backUrl || !r || Number(r.transaction_amount) !== catalog.amount || r.currency_id !== catalog.currency || r.frequency !== catalog.frequency || r.frequency_type !== catalog.frequencyType || r.free_trial || r.repetitions || r.end_date) throw new Error('El plan no coincide con el catálogo, el vendedor o la URL de retorno de Propi. No se reemplaza ni se crea otro automáticamente.');
+}
+function planId(id) {
+ if (!/^[A-Za-z0-9_-]{1,128}$/.test(id || '')) throw new Error('ID de plan inválido.');
+ return id;
+}
+async function searchPlans() {
+ const results = [], seen = new Set();
+ let offset = 0;
+ for (let page = 0; page < 50; page++) {
+  const query = new URLSearchParams({q:catalog.name,offset:String(offset)});
+  const data = await api('/preapproval_plan/search?' + query);
+  const paging = data?.paging;
+  if (!Array.isArray(data?.results) || !paging || paging.offset !== offset || !Number.isSafeInteger(paging.total) || paging.total < 0 || !Number.isSafeInteger(paging.limit) || paging.limit < 1 || data.results.length > paging.limit || offset + data.results.length > paging.total) throw new Error('Búsqueda de planes incompleta o inválida. No se permite crear.');
+  for (const plan of data.results) {
+   const id = planId(plan.id);
+   if (seen.has(id) || String(plan.collector_id) !== sellerId) throw new Error('Resultados duplicados o de otro vendedor. No se permite crear.');
+   seen.add(id);
+   if (plan.reason === catalog.name) results.push(plan);
+  }
+  if (seen.size > 500) throw new Error('La búsqueda supera el presupuesto seguro. No se permite crear.');
+  offset += data.results.length;
+  if (offset >= paging.total) return results;
+  if (!data.results.length) throw new Error('Búsqueda incompleta. No se permite crear.');
  }
+ throw new Error('Búsqueda incompleta. No se permite crear.');
+}
+if (verifySeller || search) {
+ try {
+  const identity = await verifyIdentity();
+  if (verifySeller) console.log(JSON.stringify({...identity,method:'GET',endpoint:'/users/me',resourcesCreated:0},null,2));
+  else {
+   const plans = await searchPlans();
+   console.log(JSON.stringify({identity,searchComplete:true,resourcesCreated:0,plans:plans.map(p=>({id:p.id,status:p.status,sellerMatches:String(p.collector_id)===sellerId,amount:p.auto_recurring?.transaction_amount,currency:p.auto_recurring?.currency_id}))},null,2));
+  }
+ } catch (error) { report(error); process.exitCode = 1; }
  process.exit(process.exitCode || 0);
 }
 try {
- for (const name of required)
-  if (!process.env[name]) throw new Error(`Falta configurar ${name}.`);
- const backUrl = returnUrl(process.env.NEXT_PUBLIC_SITE_URL);
+ // Verify the expected seller before any database writes or external mutation.
+ await verifyIdentity();
+ for (const name of required) if (!settings[name]) throw new Error(`Falta configurar ${name}.`);
+ const backUrl = returnUrl(settings.NEXT_PUBLIC_SITE_URL);
  db = connectAdmin();
- // Read-only preflight: fail on table/credential errors before taking a lock
- // or inserting the administrative registry row. Re-read under the lock below.
- let registry = check(await db.from('billing_plan_registry').select('*').eq('key','premium').maybeSingle(),'SELECT public.billing_plan_registry') || {};
+ const row = async () => check(await db.from('billing_plan_registry').select('*').eq('key',registryKey).maybeSingle(),'SELECT public.billing_plan_registry') || {};
+ let registry = await row();
+ const readPlan = async id => { planId(id); const plan = await api(`/preapproval_plan/${encodeURIComponent(id)}`); validatePlan(plan,backUrl,id); return plan; };
+ // Never silently replace the test plan ID left in a local environment file.
+ if (process.env.MERCADOPAGO_PRO_PLAN_ID) await readPlan(process.env.MERCADOPAGO_PRO_PLAN_ID);
+ if (adopt) await readPlan(adopt);
  if (create || adopt) {
-  lease = check(await db.rpc('billing_acquire_lock',{p_key:'billing-plan',p_seconds:120}),'RPC billing_acquire_lock');
-  if (!lease) throw new Error('Ya hay otro proceso administrando el plan.');
-  check(await db.from('billing_plan_registry').upsert({key:'premium'},{onConflict:'key',ignoreDuplicates:true}),'UPSERT public.billing_plan_registry');
-  registry = check(await db.from('billing_plan_registry').select('*').eq('key','premium').maybeSingle(),'SELECT public.billing_plan_registry (locked)') || {};
+  lease = check(await db.rpc('billing_acquire_lock',{p_key:lockKey,p_seconds:120}),'RPC billing_acquire_lock');
+  if (!lease) throw new Error('Ya hay otro proceso administrando este vendedor y entorno.');
+  check(await db.from('billing_plan_registry').upsert({key:registryKey,environment,seller_id:sellerId},{onConflict:'key',ignoreDuplicates:true}),'UPSERT public.billing_plan_registry');
+  registry = await row();
  }
  const configured = process.env.MERCADOPAGO_PRO_PLAN_ID || registry.provider_plan_id;
- if (process.env.MERCADOPAGO_PRO_PLAN_ID && registry.provider_plan_id && process.env.MERCADOPAGO_PRO_PLAN_ID !== registry.provider_plan_id && !adopt) throw new Error('El ID configurado difiere del registro. Revisá y usá --adopt ID explícitamente.');
- const seller = await api('/users/me');
- if (!seller.id || seller.site_id !== 'MLA') throw new Error('Las credenciales deben corresponder a un vendedor argentino.');
+ if ((process.env.MERCADOPAGO_PRO_PLAN_ID && registry.provider_plan_id && configured !== registry.provider_plan_id) || (adopt && registry.provider_plan_id && adopt !== registry.provider_plan_id)) throw new Error('El ID difiere del registro de este vendedor. No se sobrescribe el plan registrado.');
  let id = adopt || configured;
- let plan;
  if (!id) {
-  if (!create) throw new Error('No hay plan registrado. Ejecutá --create solo cuando quieras crear el plan, o --adopt ID para registrar uno existente.');
-  if (registry.creation_started) throw new Error('Hubo un intento anterior. Revisá los planes en Mercado Pago y registrá el ID con --adopt; no se repite un POST ambiguo.');
-  // Persist before the external mutation: timeout/crash never causes a duplicate POST.
-  const claimed = check(await db.from('billing_plan_registry').update({creation_started:true}).eq('key','premium').eq('creation_started',false).select('key'),'UPDATE billing_plan_registry.creation_started');
-  if (claimed.length !== 1) throw new Error('Otro proceso ya inició la creación.');
-  plan = await api('/preapproval_plan',planBody(backUrl));
-  id = plan.id;
-  if (!id || !/^[A-Za-z0-9_-]{1,128}$/.test(id)) throw new Error('El proveedor no devolvió un ID válido. Revisá los planes antes de reintentar.');
-  // Preserve the returned ID before the verification GET, which can time out.
-  check(await db.from('billing_plan_registry').update({provider_plan_id:id}).eq('key','premium'),'UPDATE billing_plan_registry.provider_plan_id');
-  console.log(`ID del plan creado y guardado: ${id}. Se verificará ahora con Mercado Pago.`);
+  if (!create) throw new Error('No hay plan registrado para este vendedor. Revisá --search y --dry-run antes de autorizar --create.');
+  if (registry.creation_started) throw new Error('Hubo un intento anterior. Revisá --search y usá --adopt ID; no se repite un POST ambiguo.');
+  const matches = await searchPlans();
+  if (matches.length > 1) throw new Error('Existe más de un plan con este nombre. Revisalos y elegí --adopt ID explícitamente.');
+  if (matches.length === 1) {
+   id = planId(matches[0].id);
+   await readPlan(id);
+  } else {
+   // Durable claim precedes POST. A crash/timeout never authorizes a second POST.
+   const claimed = check(await db.from('billing_plan_registry').update({creation_started:true}).eq('key',registryKey).eq('creation_started',false).select('key'),'UPDATE billing_plan_registry.creation_started');
+   if (claimed.length !== 1) throw new Error('Otro proceso ya inició la creación.');
+   const plan = await api('/preapproval_plan',planBody(backUrl));
+   id = planId(plan.id);
+   // Persist before verification: a failed GET must not lose the returned ID.
+   check(await db.from('billing_plan_registry').update({provider_plan_id:id}).eq('key',registryKey),'UPDATE billing_plan_registry.provider_plan_id');
+   console.log(`ID del plan creado y guardado: ${id}. Se verificará ahora con Mercado Pago.`);
+  }
  }
- if (!id || !/^[A-Za-z0-9_-]{1,128}$/.test(id)) throw new Error('ID de plan inválido.');
- plan = await api(`/preapproval_plan/${encodeURIComponent(id)}`);
- const r = plan.auto_recurring;
- if (String(plan.collector_id) !== String(seller.id) || plan.reason !== catalog.name || plan.status !== 'active' || plan.back_url !== backUrl || !r || Number(r.transaction_amount) !== catalog.amount || r.currency_id !== catalog.currency || r.frequency !== 1 || r.frequency_type !== 'months' || r.free_trial || r.repetitions || r.end_date) throw new Error('El plan no coincide con el catálogo, el vendedor o la URL de retorno de Propi.');
- if (create || adopt) check(await db.from('billing_plan_registry').update({provider_plan_id:id,creation_started:true}).eq('key','premium'),'UPDATE billing_plan_registry (validated)');
- console.log(`Plan validado. Configurá MERCADOPAGO_PRO_PLAN_ID=${id} en el servidor correspondiente. No se creó ninguna suscripción ni se realizó un cobro.`);
+ await readPlan(id);
+ if (create || adopt) check(await db.from('billing_plan_registry').update({provider_plan_id:id,creation_started:true}).eq('key',registryKey),'UPDATE billing_plan_registry (validated)');
+ console.log(`Plan validado para ${environment}, vendedor ${sellerId}. Configurá MERCADOPAGO_PRO_PLAN_ID=${id} en el servidor correspondiente. No se creó ninguna suscripción ni se realizó un cobro.`);
 } catch (error) {
- report(error);
- process.exitCode = 1;
+ report(error); process.exitCode = 1;
 } finally {
- if (db && lease) await db.rpc('billing_release_lock',{p_key:'billing-plan',p_token:lease});
+ if (db && lease) await db.rpc('billing_release_lock',{p_key:lockKey,p_token:lease});
 }

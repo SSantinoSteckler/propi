@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { BrandMark } from "../../components/BrandMark";
 import { Logo } from "../../components/ui";
 import { db } from "../../lib/supabase";
 import { googleDestination } from "./google";
@@ -58,7 +58,7 @@ export default function GoogleCallback() {
           </>
         ) : (
           <>
-            <Loader2 className="spin" aria-hidden="true" size={28} />
+            <BrandMark size={48} className="brand-mark-live" />
             <h1>Preparando tu espacio</h1>
             <p>Estamos completando tu ingreso con Google…</p>
           </>

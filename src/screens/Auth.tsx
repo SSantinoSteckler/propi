@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { ArrowLeft, ArrowRight, Check, ShieldCheck } from "lucide-react";
 import { Logo, Button } from "../components/ui";
 import { configured, db } from "../lib/supabase";
+import { EMAIL_ACCESS } from "../lib/config";
 import { authSchema } from "../lib/validation";
 import { errorMessage, siteUrl } from "../lib/utils";
 import { signInWithGoogle } from "../features/auth/google";
@@ -26,6 +27,7 @@ export default function Auth({
   const signup = mode === "registro";
   const recovery = mode === "recuperar";
   const update = mode === "actualizar-clave";
+  const emailForm = EMAIL_ACCESS || recovery || update;
   const schema = recovery
     ? z.object({
         email: z.string().email("Ingresá un email válido."),
@@ -113,7 +115,7 @@ export default function Auth({
               : update
                 ? "Una nueva contraseña"
                 : signup
-                  ? "Tu portfolio empieza acá."
+                  ? "Tu catálogo empieza acá."
                   : "Qué bueno verte."}
           </h1>
           <p>
@@ -122,13 +124,13 @@ export default function Auth({
               : update
                 ? "Elegí una contraseña de al menos 8 caracteres."
                 : signup
-                  ? "Tu nombre, tus propiedades y un enlace para compartirlas."
+                  ? "Tu tienda, tus productos y un enlace para compartirlos."
                   : "Ingresá para actualizar tu catálogo y preparar tu próxima selección."}
           </p>
           {!configured && (
             <div className="notice">
-              Falta configurar Supabase. El registro y el acceso se habilitan al
-              completar las variables de entorno del README.
+              El registro y el acceso no están disponibles en este momento.
+              Intentá más tarde.
             </div>
           )}
           {sent ? (
@@ -138,7 +140,7 @@ export default function Auth({
               <p>
                 {recovery
                   ? "Si existe una cuenta asociada, vas a recibir las instrucciones."
-                  : "Te enviamos un enlace para confirmar tu email y continuar con tu perfil."}
+                  : "Te enviamos un enlace para confirmar tu email. Si no llega en unos minutos, revisá el correo no deseado. ¿Ya tenías una cuenta? Ingresá o recuperá tu contraseña."}
               </p>
               <Link href="/login">Volver a ingresar</Link>
             </div>
@@ -166,9 +168,10 @@ export default function Auth({
                       No pudimos conectar con Google. Intentá nuevamente o ingresá con email.
                     </p>
                   )}
-                  <div className="auth-divider"><span>o con tu email</span></div>
+                  {emailForm && <div className="auth-divider"><span>o con tu email</span></div>}
                 </>
               )}
+              {emailForm && <>
               {!update && (
                 <label>
                   Email
@@ -203,13 +206,15 @@ export default function Auth({
                   )}
                 </label>
               )}
-              {signup && (
+              </>}
+              {(signup || !emailForm) && (
                 <p className="form-note">
-                  Al crear tu cuenta aceptás los{" "}
+                  Al {signup ? "crear tu cuenta" : "ingresar"} aceptás los{" "}
                   <Link href="/terminos">Términos</Link> y la{" "}
                   <Link href="/privacidad">Política de privacidad</Link>.
                 </p>
               )}
+              {emailForm && <>
               <Button type="submit" busy={isSubmitting} disabled={!configured || googleBusy}>
                 {recovery
                   ? "Enviar enlace"
@@ -225,13 +230,14 @@ export default function Auth({
                   Olvidé mi contraseña
                 </Link>
               )}
+              </>}
             </form>
           )}
           {!recovery && !update && (
             <p className="auth-switch">
               {signup ? "¿Ya tenés cuenta?" : "¿Todavía no tenés cuenta?"}{" "}
               <Link href={signup ? "/login" : "/registro"}>
-                {signup ? "Ingresá" : "Creá tu portfolio gratis"}
+                {signup ? "Ingresá" : "Creá tu catálogo gratis"}
               </Link>
             </p>
           )}
@@ -244,13 +250,13 @@ export default function Auth({
           <h2>
             Tu experiencia.
             <br />
-            Tus propiedades.
+            Tus productos.
             <br />
             <em>Tu propio lugar.</em>
           </h2>
           <p>
-            Conectá todo lo que ofrecés en una presencia digital que hable de
-            vos.
+            Mostrá qué tenés, cuánto cuesta y en qué estado está, y recibí las
+            consultas por WhatsApp.
           </p>
           <div className="auth-benefits">
             <span>

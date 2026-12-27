@@ -1,13 +1,14 @@
 import { test, expect } from "./fixtures";
 
-test("Google está disponible en ingreso y registro, separado de recuperación", async ({ page }) => {
+test("Google es el único acceso en ingreso y registro", async ({ page }) => {
   for (const path of ["/login", "/registro"]) {
     await page.goto(path);
     await expect(page.getByRole("button", { name: "Continuar con Google" })).toBeVisible();
-    await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
+    await expect(page.getByLabel("Email", { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Términos" })).toBeVisible();
   }
   await page.goto("/recuperar");
-  await expect(page.getByRole("button", { name: "Continuar con Google" })).toHaveCount(0);
+  await expect(page).toHaveURL(/\/login$/);
 });
 
 test("cancelar OAuth muestra una salida segura y limpia los parámetros", async ({ page }) => {

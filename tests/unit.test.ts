@@ -7,7 +7,7 @@ import {
   usernameSchema,
   reserved,
 } from "../src/lib/validation";
-import { price, slugify, whatsapp } from "../src/lib/utils";
+import { errorMessage, price, slugify, whatsapp } from "../src/lib/utils";
 import { publicMetadata, serializeJsonLd } from "../src/lib/seo";
 test.describe("identidad y validación", () => {
   test("genera slugs legibles sin acentos ni caracteres de ruta", () => {
@@ -54,32 +54,35 @@ test.describe("identidad y validación", () => {
       profileSchema.shape.instagram.safeParse("mal/../../user").success,
     ).toBe(false);
   });
-  test("no permite superficies incoherentes", () => {
+  test("valida estado, batería y stock del producto", () => {
     const data = {
-      title: "Casa de ejemplo",
-      description: "Descripción suficientemente extensa para la propiedad.",
-      type: "casa",
-      operation: "venta",
-      price: 180000,
+      title: "iPhone 15 Pro 256 GB",
+      description: "Equipo semitester de prueba, en excelente estado y con caja.",
+      category: "iphone",
+      brand: "Apple",
+      model: "iPhone 15 Pro",
+      condition: "semitester",
+      storage_gb: 256,
+      ram_gb: null,
+      power_watts: null,
+      capacity_liters: null,
+      energy_rating: "",
+      battery_health: 98,
+      color_name: "Titanio natural",
+      stock: 1,
+      warranty_months: 6,
+      box_included: true,
+      charger_included: false,
+      accessories: "Cable USB-C",
+      technical_specs: "",
+      price: 890,
       currency: "USD",
-      province: "Buenos Aires",
-      city: "CABA",
-      neighborhood: "",
-      address: "Calle privada 123",
-      show_address: false,
-      total_area: 100,
-      covered_area: 120,
-      rooms: 3,
-      bedrooms: 2,
-      bathrooms: 1,
-      garages: 0,
-      age: null,
-      status: "borrador",
+      status: "disponible",
     };
-    expect(propertySchema.safeParse(data).success).toBe(false);
-    expect(
-      propertySchema.safeParse({ ...data, covered_area: 80 }).success,
-    ).toBe(true);
+    expect(propertySchema.safeParse(data).success).toBe(true);
+    expect(propertySchema.safeParse({ ...data, battery_health: 101 }).success).toBe(false);
+    expect(propertySchema.safeParse({ ...data, stock: -1 }).success).toBe(false);
+    expect(propertySchema.safeParse({ ...data, category: "electrodomestico" }).success).toBe(false);
   });
 });
 test.describe("presentación pública segura", () => {
@@ -105,5 +108,17 @@ test.describe("presentación pública segura", () => {
       locale: "es_AR",
     });
     expect(head.alternates?.canonical).toMatch(/\/agente-prueba$/);
+    expect(JSON.stringify(head.openGraph)).toContain("/og.png");
+  });
+  test("los errores técnicos se muestran en español", () => {
+    expect(errorMessage(new Error("User already registered"))).toMatch(/Ya existe una cuenta/);
+    expect(errorMessage(new Error("email rate limit exceeded"))).toMatch(/Esperá unos minutos/);
+    expect(errorMessage({ code: "PGRST116", message: "JSON object requested" })).toMatch(/No pudimos/);
+    expect(errorMessage({ code: "23505", message: "duplicate key value" })).toMatch(/ya está en uso/);
+    expect(errorMessage({ code: "P0001", message: "Límite del plan Free." })).toBe("Límite del plan Free.");
+    const result = profileSchema.safeParse({ bio: "x".repeat(601), website: "sitio" });
+    const text = result.error!.issues.map((issue) => issue.message).join(" ");
+    expect(text).toContain("Usá hasta 600 caracteres.");
+    expect(text).not.toMatch(/Required|String must|Invalid/);
   });
 });

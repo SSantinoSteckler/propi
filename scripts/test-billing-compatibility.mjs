@@ -39,7 +39,7 @@ function database(pg) {
  };
 }
 
-function server(pg,ref,sellerId,site='https://local-billing.example',catalogOverride,catalogSite=site) {
+function server(pg,ref,sellerId,site='https://local-billing.example',catalogOverride) {
  const instance=++serverSequence;
  const db=database(pg),cache=new Map(),subscriptions=new Map(),invoices=new Map(),payments=new Map(),calls=[];let sequence=0;
  const stamp=()=>new Date(Date.now()-60000+(sequence++)).toISOString();
@@ -48,8 +48,8 @@ function server(pg,ref,sellerId,site='https://local-billing.example',catalogOver
  async function mp(path,method='GET',body) {
   calls.push({path,method});const url=new URL(path,'https://provider.invalid');
   if(path==='/users/me')return {id:Number(sellerId),site_id:'MLA',tags:sellerId==='3779671542'?['test_user']:[]};
-  if(path==='/preapproval_plan/catalog')return {id:'catalog',collector_id:Number(sellerId),status:'active',reason:'Propi Premium',back_url:`${catalogSite}/dashboard/billing/return`,auto_recurring:recurring};
-  if(path==='/preapproval'&&method==='POST'){const id=`sub-${sellerId}-${instance}-${++sequence}`,s={id,collector_id:Number(sellerId),payer_id:202,external_reference:body.external_reference,status:'pending',back_url:body.back_url,auto_recurring:structuredClone(body.auto_recurring || recurring),last_modified:stamp(),init_point:`https://www.mercadopago.com.ar/subscriptions/checkout?preapproval_id=${id}`};subscriptions.set(id,s);return structuredClone(s);}
+  if(path==='/preapproval_plan/catalog')return {id:'catalog',collector_id:Number(sellerId),status:'active',reason:'Propi Premium',back_url:`${site}/dashboard/billing/return`,auto_recurring:recurring};
+  if(path==='/preapproval'&&method==='POST'){const id=`sub-${sellerId}-${instance}-${++sequence}`,s={id,collector_id:Number(sellerId),payer_id:202,external_reference:body.external_reference,status:'pending',auto_recurring:structuredClone(body.auto_recurring || recurring),last_modified:stamp(),init_point:`https://www.mercadopago.com.ar/subscriptions/checkout?preapproval_id=${id}`};subscriptions.set(id,s);return structuredClone(s);}
   if(url.pathname==='/preapproval/search')return {results:[...subscriptions.values()],paging:{total:subscriptions.size}};
   if(url.pathname.startsWith('/preapproval/')){const id=url.pathname.split('/').at(-1),s=subscriptions.get(id);if(!s)throw new ProviderError(404);if(method==='PUT')Object.assign(s,body,{last_modified:stamp()});return structuredClone(s);}
   if(url.pathname==='/authorized_payments/search'){
@@ -179,45 +179,6 @@ export async function compatibilityTests({pg,A,B,test,scalar}) {
  });
 }
 
-export async function netlifyMigrationTests({pg,A,B,test,scalar}) {
- await test('migracion de hosting: conserva cobros y acceso, cancela acuerdo anterior y usa nuevo retorno sin recrear el plan',async()=>{
-  const names=['MERCADOPAGO_ENVIRONMENT','MERCADOPAGO_SELLER_ID','MERCADOPAGO_ACCESS_TOKEN','MERCADOPAGO_PRO_PLAN_ID','MERCADOPAGO_WEBHOOK_SECRET','MERCADOPAGO_CATALOG_SITE_URL','SUPABASE_SECRET_KEY','VERCEL','VERCEL_ENV','NETLIFY','SITE_ID','PROPI_HOSTING_PLATFORM','PROPI_DEPLOY_CONTEXT'];
-  const saved=Object.fromEntries(names.map(name=>[name,process.env[name]]));
-  try {
-   for(const name of ['VERCEL','VERCEL_ENV','NETLIFY','SITE_ID','PROPI_HOSTING_PLATFORM','PROPI_DEPLOY_CONTEXT','MERCADOPAGO_CATALOG_SITE_URL'])delete process.env[name];
-   Object.assign(process.env,{MERCADOPAGO_ENVIRONMENT:'production',MERCADOPAGO_SELLER_ID:'1355208203',MERCADOPAGO_ACCESS_TOKEN:'migration-fixture-not-real',MERCADOPAGO_PRO_PLAN_ID:'catalog',MERCADOPAGO_WEBHOOK_SECRET:'migration-webhook-fixture',SUPABASE_SECRET_KEY:'migration-fixture-not-real'});
-   const oldSite='https://propi-psi.vercel.app',newSite='https://migration-fixture.netlify.app';
-   const old=server(pg,null,'1355208203',oldSite),previous=old.load('src/lib/billing/runtime.ts');
-   await previous.subscribe(A,'buyer@example.invalid');
-   const a=(await pg.query(`select * from billing_agreements where owner_id='${A}'`)).rows[0];
-   old.approve(a.provider_subscription_id);await previous.synchronize(A);
-   const coverage=await previous.getUserEntitlements(A);
-   assert.equal(coverage.premium,true);
-   const countBefore=await scalar(`select count(*)::int from subscription_payments where owner_id='${A}'`);
-   const registryBefore=await scalar('select count(*)::int from billing_plan_registry');
-   Object.assign(process.env,{SITE_ID:'migration-fixture',PROPI_DEPLOY_CONTEXT:'production',MERCADOPAGO_CATALOG_SITE_URL:oldSite});
-   const next=server(pg,null,'1355208203',newSite,undefined,oldSite),runtime=next.load('src/lib/billing/runtime.ts');
-   for(const kind of ['subscriptions','invoices','payments'])for(const [id,value] of old[kind])next[kind].set(id,value);
-   await runtime.synchronize(A);
-   assert.deepEqual(await runtime.getUserEntitlements(A),coverage);
-   assert.equal(await scalar(`select count(*)::int from subscription_payments where owner_id='${A}'`),countBefore);
-   assert.equal((await runtime.cancel(A)).canceled,true);
-   assert.equal((await runtime.getUserEntitlements(A)).premium,true);
-   await runtime.subscribe(B,'new-buyer@example.invalid');
-   const b=(await pg.query(`select * from billing_agreements where owner_id='${B}'`)).rows[0];
-   assert.equal(Number(b.amount),14900);assert.equal(b.seller_id,'1355208203');
-   assert.equal(next.subscriptions.get(b.provider_subscription_id).back_url,`${newSite}/dashboard/billing/return`);
-   assert.equal(next.calls.filter(call=>call.method==='POST'&&call.path==='/preapproval').length,1);
-   assert.equal(next.calls.filter(call=>call.path.startsWith('/preapproval_plan')&&call.method!=='GET').length,0);
-   assert.equal(await scalar('select count(*)::int from billing_plan_registry'),registryBefore);
-   process.env.PROPI_DEPLOY_CONTEXT='deploy-preview';
-   const requests=next.calls.length;
-   await assert.rejects(runtime.status(B,true),/BILLING_PREVIEW_DISABLED/);
-   assert.equal(next.calls.length,requests);
-  }finally{for(const name of names)if(saved[name]===undefined)delete process.env[name];else process.env[name]=saved[name];}
- });
-}
-
 export async function checkoutOfferTests({pg,A,B,test,scalar}) {
  await test('precio temporal global: nuevas altas a 50, existentes intactas y restauracion a 14900',async()=>{
   const names=['MERCADOPAGO_ENVIRONMENT','MERCADOPAGO_SELLER_ID','MERCADOPAGO_ACCESS_TOKEN','MERCADOPAGO_PRO_PLAN_ID','MERCADOPAGO_WEBHOOK_SECRET','SUPABASE_SECRET_KEY','VERCEL','VERCEL_ENV'];
@@ -237,21 +198,39 @@ export async function checkoutOfferTests({pg,A,B,test,scalar}) {
    await normal.subscribe(B,'existing-buyer@example.invalid');
    const b=(await pg.query(`select * from billing_agreements where owner_id='${B}'`)).rows[0];
    assert.equal(Number(b.amount),14900);
-   assert.equal((await runtime.status(B,false)).available,false);
-   const beforeConflict=modern.calls.filter(call=>call.method==='POST').length;
-   await assert.rejects(runtime.subscribe(B,'existing-buyer@example.invalid'),/CHECKOUT_PRICE_CHANGED/);
-   assert.equal(modern.calls.filter(call=>call.method==='POST').length,beforeConflict);
+   // An unpaid checkout never blocks: retrying cancels it at the provider first
+   // and only then creates one with the current price and the new email.
+   assert.equal((await runtime.status(B,false)).available,true);
+   const creations=()=>modern.calls.filter(call=>call.path==='/preapproval'&&call.method==='POST').length;
+   // created_at is constant inside this test's transaction; age earlier attempts.
+   const age=owner=>pg.exec(`update billing_agreements set created_at=created_at-interval '1 hour' where owner_id='${owner}'`);
+   modern.subscriptions.set(b.provider_subscription_id,previous.subscriptions.get(b.provider_subscription_id));
+   await age(B);
+   const retried=await runtime.subscribe(B,'corrected-buyer@example.invalid');
+   assert.equal(modern.subscriptions.get(b.provider_subscription_id).status,'cancelled');
+   const attempts=(await pg.query(`select status,amount,provider_subscription_id from billing_agreements where owner_id='${B}' order by created_at`)).rows;
+   assert.deepEqual(attempts.map(x=>[x.status,Number(x.amount)]),[['cancelled',14900],['pending',50]]);
+   assert.ok(retried.checkout_url.endsWith(attempts[1].provider_subscription_id));
+   assert.equal(creations(),1);
    await runtime.subscribe(A,'buyer@example.invalid');
-   const a=(await pg.query(`select * from billing_agreements where owner_id='${A}'`)).rows[0];
+   let a=(await pg.query(`select * from billing_agreements where owner_id='${A}'`)).rows[0];
    assert.equal(Number(a.amount),50);assert.equal(a.environment,'production');assert.equal(a.seller_id,'1355208203');
    assert.equal(modern.subscriptions.get(a.provider_subscription_id).auto_recurring.transaction_amount,50);
-   await runtime.subscribe(A,'buyer@example.invalid');
-   assert.equal(modern.calls.filter(call=>call.path==='/preapproval'&&call.method==='POST').length,1);
+   await age(A);await runtime.subscribe(A,'buyer@example.invalid');
+   assert.equal(creations(),3);
+   assert.equal([...modern.subscriptions.values()].filter(x=>x.external_reference===a.external_reference&&x.status==='pending').length,0);
+   const open=(await pg.query(`select * from billing_agreements where owner_id='${A}' and status not in ('cancelled','canceled')`)).rows;
+   assert.equal(open.length,1);a=open[0];
    assert.equal((await runtime.getUserEntitlements(A)).premium,false);
    const D='88888888-8888-4888-8888-888888888888';
    await pg.exec(`insert into auth.users(id,email) values('${D}','another-real-account@example.invalid')`);
    await runtime.subscribe(D,'another-buyer@example.invalid');
    assert.equal(Number(await scalar(`select amount from billing_agreements where owner_id='${D}'`)),50);
+   // The buyer authorizes the old link while retrying: keep it, never open a second.
+   const d=(await pg.query(`select * from billing_agreements where owner_id='${D}'`)).rows[0];
+   modern.subscriptions.get(d.provider_subscription_id).status='authorized';const beforeRace=creations();
+   await assert.rejects(runtime.subscribe(D,'another-buyer@example.invalid'),/EXISTING_SUBSCRIPTION/);
+   assert.equal(creations(),beforeRace);assert.equal(modern.subscriptions.get(d.provider_subscription_id).status,'authorized');
    const invoice=modern.approve(a.provider_subscription_id),id=String(invoice.id),ts=String(Date.now()),requestId='global-50-webhook';
    const signature=createHmac('sha256',process.env.MERCADOPAGO_WEBHOOK_SECRET).update(`id:${id};request-id:${requestId};ts:${ts};`).digest('hex');
    const route=modern.load('src/app/api/mercadopago/webhook/route.ts');

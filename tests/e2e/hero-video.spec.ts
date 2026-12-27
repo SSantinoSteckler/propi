@@ -5,22 +5,20 @@ test("la portada respeta movimiento reducido y mantiene los enlaces", async ({ p
   const videoRequests: string[] = [];
   page.on("request", (request) => { if (request.resourceType() === "media") videoRequests.push(request.url()); });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Todas tus/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Vendé tecnología/ })).toBeVisible();
   await page.getByRole("button", { name: "Activar modo oscuro" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator(".hero-film video")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Crear mi portfolio gratis", exact: true }).first()).toHaveAttribute("href", "/registro");
-  await expect(page.getByRole("link", { name: "Ver un ejemplo", exact: true })).toHaveAttribute("href", "/ejemplo");
+  await expect(page.getByRole("link", { name: /Crear mi catálogo gratis/ }).first()).toHaveAttribute("href", "/registro");
+  await expect(page.getByRole("link", { name: /Ver catálogo de ejemplo/ })).toHaveAttribute("href", "/ejemplo");
   expect(videoRequests).toEqual([]);
 });
 
-test("si el video falla se conserva una portada utilizable en ambas paletas", async ({ page }) => {
-  let mediaFailed = false;
-  page.on("requestfailed", (request) => { if (request.resourceType() === "media") mediaFailed = true; });
+test("la portada sin video se conserva utilizable en ambas paletas", async ({ page }) => {
   await page.goto("/");
-  const hero = page.getByRole("heading", { name: /Todas tus/ });
+  const hero = page.getByRole("heading", { name: /Vendé tecnología/ });
   await expect(hero).toBeVisible();
-  if (test.info().project.name === "chromium") await expect.poll(() => mediaFailed).toBe(true);
+  await expect(page.locator(".tech-device")).toBeVisible();
   await page.getByRole("button", { name: "Activar modo oscuro" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(hero).toBeVisible();

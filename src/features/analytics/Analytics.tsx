@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Eye, House, Layers, MessageCircle, ArrowUpRight } from "lucide-react";
 import { getEvents, getProperties } from "../../services/data";
 import { PageHeading, Empty, ErrorBox } from "../../components/ui";
+import { ChartSkeleton, RowsSkeleton, Sk } from "../../components/Skeletons";
 export default function Analytics() {
   const [period, setPeriod] = useState(30);
   const events = useQuery({ queryKey: ["events"], queryFn: getEvents });
@@ -38,7 +38,7 @@ export default function Analytics() {
     };
   });
   const max = Math.max(1, ...days.map((d) => d.count));
-  const ranked = (properties.data || [])
+  const ranked = (properties.data || []).filter((product) => product.catalog_ready)
     .map((p) => ({
       ...p,
       views: rows.filter((r) => r.kind === "property" && r.property_id === p.id)
@@ -77,24 +77,26 @@ export default function Analytics() {
         <>
           <div className="stats-grid">
             {[
-              "Visitas al portfolio",
-              "Visitas a propiedades",
+              "Visitas al catálogo",
+              "Visitas a productos",
               "Visitas a colecciones",
               "Clics a WhatsApp",
             ].map((t, i) => (
               <div className="stat-card" key={t}>
                 <span>{t}</span>
-                <strong>{events.isLoading ? "—" : counts[i]}</strong>
+                <strong>{events.isLoading ? <Sk inline w={52} h={26} /> : counts[i]}</strong>
               </div>
             ))}
           </div>
           <p className="metric-note">
-            Clics en redes sociales: {events.isLoading ? "—" : counts[4]}
+            Clics en redes sociales: {events.isLoading ? <Sk inline w={16} h={10} /> : counts[4]}
           </p>
-          {!rows.length ? (
+          {events.isLoading ? (
+            <ChartSkeleton />
+          ) : !rows.length ? (
             <Empty
               title="Tus próximas visitas aparecerán acá"
-              description="Publicá tu portfolio y compartí el enlace. Las métricas requieren configurar la función de analítica de Vercel."
+              description="Publicá tu catálogo y compartí el enlace. Las visitas y los clics a WhatsApp se cuentan solos."
             />
           ) : (
             <div className="panel">
@@ -116,8 +118,10 @@ export default function Analytics() {
             </div>
           )}
           <section className="panel">
-            <h2>Propiedades más vistas</h2>
-            {ranked.length ? (
+            <h2>Productos más vistos</h2>
+            {events.isLoading || properties.isLoading ? (
+              <RowsSkeleton />
+            ) : ranked.length ? (
               <ol className="ranking">
                 {ranked.map((p) => (
                   <li key={p.id}>
@@ -127,7 +131,7 @@ export default function Analytics() {
                 ))}
               </ol>
             ) : (
-              <p>Todavía no hay visitas registradas en propiedades.</p>
+              <p>Todavía no hay visitas registradas en productos.</p>
             )}
           </section>
         </>

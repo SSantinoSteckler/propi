@@ -5,25 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  Bath,
-  BedDouble,
-  Car,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Expand,
-  Globe,
-  Instagram,
-  MapPin,
-  MessageCircle,
-  Share2,
-  ShieldCheck,
-  SlidersHorizontal,
-  Star,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, SlidersHorizontal } from "lucide-react";
 import { getProperty, getProfile, track } from "../services/data";
 
 import { PropertyCard } from "../components/PropertyCard";
@@ -50,7 +32,7 @@ function DemoBanner() {
       PORTFOLIO DE EJEMPLO · Perfiles, propiedades y reseñas ficticios. Fotos
       ilustrativas.{" "}
       <Link href="/registro">
-        Creá el tuyo <ArrowUpRight size={13} />
+        Creá el tuyo <span aria-hidden="true">↗</span>
       </Link>
     </div>
   );
@@ -62,7 +44,7 @@ function PublicHeader() {
       <div className="public-nav-actions">
       <ThemeToggle />
       <Link href="/registro">
-        Creá tu portfolio <ArrowUpRight size={15} />
+        Creá tu portfolio <span aria-hidden="true">↗</span>
       </Link>
       </div>
     </header>
@@ -116,8 +98,7 @@ export function Contact({
       )}
       onClick={() => track(p.username, "whatsapp", property?.slug)}
     >
-      <MessageCircle size={18} />
-      Conversemos por WhatsApp <ArrowUpRight size={16} />
+      Conversemos por WhatsApp <span aria-hidden="true">↗</span>
     </a>
   );
 }
@@ -189,7 +170,6 @@ export function PortfolioView({
                 className="btn btn-outline btn-small"
                 onClick={() => share(window.location.href)}
               >
-                <Share2 size={15} />
                 Compartir
               </button>
               {!demo && p.whatsapp && <Contact profile={p} />}
@@ -200,7 +180,6 @@ export function PortfolioView({
             {p.first_name} {p.last_name}
           </h1>
           <p className="agent-location">
-            <MapPin size={16} />
             {p.city}, {p.province}
           </p>
           <Professional profile={p} />
@@ -213,8 +192,7 @@ export function PortfolioView({
                 target="_blank"
                 onClick={() => track(p.username, "social")}
               >
-                <Instagram size={18} />
-                Instagram <ArrowUpRight size={14} />
+                Instagram <span aria-hidden="true">↗</span>
               </a>
             )}
             {p.website && (
@@ -224,8 +202,7 @@ export function PortfolioView({
                 target="_blank"
                 onClick={() => track(p.username, "social")}
               >
-                <Globe size={18} />
-                Sitio web <ArrowUpRight size={14} />
+                Sitio web <span aria-hidden="true">↗</span>
               </a>
             )}
           </div>
@@ -452,8 +429,7 @@ export function PropertyView({
                 : `/${profile.username}`
           }
         >
-          <ArrowLeft size={15} />
-          {preview ? "Volver al editor" : "Volver al portfolio"}
+          <span aria-hidden="true">←</span> {preview ? "Volver al editor" : "Volver al portfolio"}
         </Link>
         <div className="property-title-row">
           <div>
@@ -463,7 +439,6 @@ export function PropertyView({
             </span>
             <h1>{p.title}</h1>
             <p className="property-location">
-              <MapPin size={16} />
               {[p.neighborhood, p.city, p.province].filter(Boolean).join(", ")}
             </p>
           </div>
@@ -471,7 +446,6 @@ export function PropertyView({
             className="btn btn-outline"
             onClick={() => share(window.location.href)}
           >
-            <Share2 size={16} />
             Compartir
           </button>
         </div>
@@ -530,19 +504,15 @@ export function PropertyView({
           <div>
             <div className="detail-features">
               <span>
-                <Expand />
                 {area(p.total_area)} totales
               </span>
               <span>
-                <BedDouble />
                 {p.bedrooms} dormitorios
               </span>
               <span>
-                <Bath />
                 {p.bathrooms} baños
               </span>
               <span>
-                <Car />
                 {p.garages} cocheras
               </span>
             </div>
@@ -576,7 +546,6 @@ export function PropertyView({
             <section>
               <h2>Ubicación</h2>
               <p>
-                <MapPin size={16} />{" "}
                 {p.show_address && p.address ? `${p.address}, ` : ""}
                 {[p.neighborhood, p.city, p.province]
                   .filter(Boolean)

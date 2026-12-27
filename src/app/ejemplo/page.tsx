@@ -1,9 +1,9 @@
-import { PortfolioView } from "@/screens/Public";
+import { CatalogView } from "@/screens/Catalog";
 import { demoPortfolio } from "@/lib/demo";
 export const metadata = {
-  title: "Portfolio de ejemplo | Propi",
+  title: "Catálogo de ejemplo | Propi",
   robots: { index: false, follow: false },
 };
 export default function Page() {
-  return <PortfolioView data={demoPortfolio} demo />;
+  return <CatalogView data={demoPortfolio} demo />;
 }

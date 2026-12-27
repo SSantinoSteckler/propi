@@ -23,6 +23,7 @@ import {
 } from "../../services/data";
 import { db } from "../../lib/supabase";
 import { copyLink, errorMessage, siteUrl } from "../../lib/utils";
+import { FormSkeleton, ReviewsSkeleton } from "../../components/Skeletons";
 import { reviewSchema } from "../../lib/validation";
 import type { z } from "zod";
 export function Reviews() {
@@ -93,6 +94,8 @@ export function Reviews() {
       </div>
       {query.isError ? (
         <ErrorBox error={query.error} />
+      ) : query.isLoading ? (
+        <ReviewsSkeleton />
       ) : query.data?.length ? (
         <div className="reviews-list">
           {query.data.map((r) => (
@@ -238,15 +241,13 @@ export function ReviewForm() {
   return (
     <div className="public-form-page">
       <Logo />
-      <div className="form-panel">
-        {query.isLoading ? (
-          <p>Cargando invitación…</p>
-        ) : query.isError ? (
+      {query.isLoading ? <FormSkeleton label="Cargando invitación…" fields={2} /> : <div className="form-panel view-enter">
+        {query.isError ? (
           <ErrorBox error={query.error} />
         ) : !query.data ? (
           <Empty
             title="Este enlace ya no está disponible"
-            description="Puede haber expirado o haber sido utilizado. Pedile al agente una nueva invitación."
+            description="Puede haber expirado o haber sido utilizado. Pedile al vendedor una nueva invitación."
           />
         ) : sent ? (
           <div className="success-panel">
@@ -262,7 +263,7 @@ export function ReviewForm() {
             <span className="eyebrow">TU EXPERIENCIA CUENTA</span>
             <h1>¿Cómo fue trabajar con {query.data.name}?</h1>
             <p>
-              Compartí una experiencia real. El agente puede responder, pero no
+              Compartí una experiencia real. El vendedor puede responder, pero no
               eliminar arbitrariamente tu calificación.
             </p>
             <form
@@ -339,7 +340,7 @@ export function ReviewForm() {
             </form>
           </>
         )}
-      </div>
+      </div>}
       <small>
         Una invitación. Una experiencia real.{" "}
         <Link href="/privacidad">Privacidad</Link>

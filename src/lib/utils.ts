@@ -21,20 +21,40 @@ export const statusLabel: Record<string, string> = {
   borrador: "Borrador",
   disponible: "Disponible",
   reservada: "Reservada",
-  vendida: "Vendida",
-  alquilada: "Alquilada",
+  vendida: "Agotado",
+  alquilada: "Agotado",
   pausada: "Pausada",
 };
+const GENERIC_ERROR = "No pudimos completar la operación. Intentá nuevamente.";
+// Supabase Auth and the browser report these in English.
+const KNOWN_ERRORS: [RegExp, string][] = [
+  [/invalid login/i, "Revisá tu email y contraseña."],
+  [/email not confirmed/i, "Todavía no confirmaste tu email. Abrí el enlace que te enviamos (revisá también el correo no deseado)."],
+  [/already (been )?registered|already exists/i, "Ya existe una cuenta con ese email. Ingresá o recuperá tu contraseña."],
+  [/rate limit|too many requests|only request this after/i, "Hiciste varios intentos seguidos. Esperá unos minutos y probá de nuevo."],
+  [/error sending .*email|email address not authorized/i, "No pudimos enviar el correo. Probá continuar con Google o intentá más tarde."],
+  [/email address .*invalid|unable to validate email/i, "Ingresá un email válido."],
+  [/different from the old password/i, "La nueva contraseña tiene que ser distinta de la anterior."],
+  [/weak|password should/i, "Elegí una contraseña más segura: al menos 8 caracteres, con letras y números."],
+  [/session missing|jwt expired|invalid refresh token|refresh token not found/i, "Tu sesión venció. Volvé a ingresar."],
+  [/failed to fetch|networkerror|load failed/i, "No pudimos conectarnos. Revisá tu conexión e intentá de nuevo."],
+];
 export function errorMessage(error: unknown) {
   const msg =
     error instanceof Error
       ? error.message
       : typeof error === "object" && error && "message" in error
         ? String(error.message)
-        : "No pudimos completar la operación.";
+        : GENERIC_ERROR;
+  const known = KNOWN_ERRORS.find(([pattern]) => pattern.test(msg));
+  if (known) return known[1];
   if (/unique|duplicate/i.test(msg))
     return "Ese nombre de usuario o enlace ya está en uso. Elegí otro.";
-  if (/limit|límite/i.test(msg)) return msg;
-  if (/Invalid login/i.test(msg)) return "Revisá tu email y contraseña.";
+  // Database rules raise P0001 with Spanish copy; other coded errors are technical.
+  const code =
+    typeof error === "object" && error && "code" in error
+      ? String(error.code)
+      : "";
+  if (/^(PGRST\w+|(?!P0001)[0-9A-Z]{5})$/.test(code)) return GENERIC_ERROR;
   return msg;
 }

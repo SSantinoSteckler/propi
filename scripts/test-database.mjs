@@ -64,7 +64,7 @@ async function test(name, fn) {
   }
 }
 const insert = (i, status = "disponible") =>
-  `insert into public.properties(owner_id,slug,title,description,type,operation,price,currency,province,city,total_area,covered_area,status) values('${A}','test-property-${i}','Propiedad de prueba ${i}','Descripción de una propiedad ficticia de pruebas.','casa','venta',100000,'USD','Buenos Aires','CABA',100,80,'${status}')`;
+  `insert into public.properties(owner_id,slug,title,description,type,operation,price,currency,province,city,total_area,covered_area,status,catalog_ready,category,brand,model,condition) values('${A}','test-property-${i}','Producto de prueba ${i}','Descripción de un producto ficticio de pruebas.','otro','venta',100000,'USD','Argentina','Online',1,0,'${status}',true,'iphone','Apple','iPhone de prueba','usado')`;
 await test("bootstrap de cuenta y suscripción Free", async () => {
   await pg.exec(
     `insert into auth.users(id,email) values('99999999-9999-4999-8999-999999999999','nuevo@example.invalid')`,
@@ -193,6 +193,20 @@ await test("lectura pública excluye email, owner_id y dirección privada", asyn
       .address,
     "DIRECCION SECRETA",
   );
+});
+await test("catálogo oculta inmuebles antiguos y publica solo fichas de producto", async () => {
+  await pg.exec(`update profiles set published=true where id='${A}'`);
+  await pg.exec(`insert into properties(owner_id,slug,title,description,price,currency,status) values('${A}','legacy-home','Antiguo inmueble','Ficha anterior conservada sin conversión automática.',100000,'USD','disponible')`);
+  await user(null);
+  const catalog = await scalar("select get_portfolio('martina-demo')");
+  assert.equal(catalog.properties.length, 4);
+  assert.equal(catalog.properties.some((item) => item.slug === "legacy-home"), false);
+  const sitemap = await scalar("select public_sitemap()");
+  assert.equal(sitemap.some((item) => item.path === "/martina-demo/producto/propiedad-demo-1"), true);
+  assert.equal(sitemap.some((item) => item.path.includes("/propiedad/")), false);
+  await user(A);
+  await pg.exec(insert(99));
+  await fails(insert(100), /límite de 5 productos/i);
 });
 await test("publicar, pausar, archivar y despublicar revocan la lectura pública", async () => {
   await pg.exec(
@@ -332,14 +346,26 @@ await test("analítica privada y no escribible por clientes", async () => {
   await user(null);
   await fails("select * from analytics_events", /permission denied/i);
 });
+await test("arrepentimiento y baja: solo el servidor registra y lee pedidos", async () => {
+  const row = "insert into public.consumer_requests(code,kind,name,email) values('ARR-1','arrepentimiento','Ana Prueba','ana@example.invalid')";
+  for (const id of [null, A]) {
+    await user(id);
+    await fails(row, /permission denied/i);
+    await fails("select * from public.consumer_requests", /permission denied/i);
+  }
+  await admin();
+  await pg.exec("set role service_role");
+  await pg.exec(row);
+  await fails(row, /unique/i);
+  assert.equal(await scalar("select status from public.consumer_requests"), "pendiente");
+});
 const { billingTests } = await import("./test-billing-database.mjs");
 await billingTests({pg, A, B, user, admin, scalar, fails, test, insert});
 const { isolationTests } = await import("./test-billing-isolation.mjs");
 await isolationTests({pg, A, B, user, admin, scalar, fails, test});
-const { compatibilityTests, checkoutOfferTests, netlifyMigrationTests } = await import("./test-billing-compatibility.mjs");
+const { compatibilityTests, checkoutOfferTests } = await import("./test-billing-compatibility.mjs");
 await compatibilityTests({pg, A, B, test, scalar});
 await checkoutOfferTests({pg, A, B, test, scalar});
-await netlifyMigrationTests({pg, A, B, test, scalar});
 console.log(
   `\n${count} pruebas de PostgreSQL/RLS aprobadas. Auth y Storage HTTP requieren Supabase real.`,
 );

@@ -4,17 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
-  ArrowUpRight,
-  Copy,
-  House,
-  Layers,
-  MessageCircle,
-  MousePointerClick,
-  Eye,
-  Plus,
-  Star,
-} from "lucide-react";
-import {
   PageHeading,
   Empty,
   AddLink,
@@ -28,6 +17,7 @@ import {
   getEvents,
   getReviews,
 } from "../services/data";
+import { ReviewLinesSkeleton, RowsSkeleton, Sk } from "../components/Skeletons";
 import { copyLink, price } from "../lib/utils";
 export default function Dashboard() {
   const p = useQuery({ queryKey: ["profile"], queryFn: getProfile });
@@ -41,60 +31,57 @@ export default function Dashboard() {
   });
   const events = useQuery({ queryKey: ["events"], queryFn: getEvents });
   const reviews = useQuery({ queryKey: ["reviews"], queryFn: getReviews });
-  const rows = properties.data || [];
+  const rows = (properties.data || []).filter((item) => item.catalog_ready);
   const stats = [
     {
-      label: "Propiedades activas",
+      label: "Productos activos",
+      loading: properties.isLoading,
       value: properties.isSuccess
         ? rows.filter(
             (r) =>
               !r.archived && ["disponible", "reservada"].includes(r.status),
           ).length
         : null,
-      icon: House,
     },
     {
-      label: "Vendidas / alquiladas",
+      label: "Agotados",
+      loading: properties.isLoading,
       value: properties.isSuccess
-        ? rows.filter((r) => ["vendida", "alquilada"].includes(r.status)).length
+        ? rows.filter((r) => r.status === "vendida" || r.stock === 0).length
         : null,
-      icon: Layers,
     },
     {
-      label: "Visitas al portfolio",
+      label: "Visitas al catálogo",
+      loading: events.isLoading,
       value: events.isSuccess
         ? (events.data || []).filter((e) => e.kind === "portfolio").length
         : null,
-      icon: Eye,
     },
     {
       label: "Clics a WhatsApp",
+      loading: events.isLoading,
       value: events.isSuccess
         ? (events.data || []).filter((e) => e.kind === "whatsapp").length
         : null,
-      icon: MousePointerClick,
     },
   ];
   return (
     <>
       <PageHeading
         eyebrow="SOBRE TU ESCRITORIO"
-        title={`Hola${p.data?.first_name ? `, ${p.data.first_name}` : ""}.`}
+        title={p.isLoading ? <>Hola, <Sk inline w={96} h={26} /></> : `Hola${p.data?.first_name ? `, ${p.data.first_name}` : ""}.`}
         description="Tu catálogo, las consultas y lo que sigue. Todo a mano."
         action={
-          <AddLink to="/dashboard/propiedades/nueva">Agregar propiedad</AddLink>
+          <AddLink to="/dashboard/productos/nueva">Agregar producto</AddLink>
         }
       />
       {p.isError && <ErrorBox error={p.error} />}
       {p.data && !p.data.published && (
         <div className="dashboard-welcome">
-          <div className="feature-icon">
-            <GlobeIcon />
-          </div>
           <div>
-            <h3>Tu portfolio todavía está puertas adentro.</h3>
+            <h3>Tu catálogo todavía está puertas adentro.</h3>
             <p>
-              Completá tu perfil y publicá tu portfolio para empezar a
+              Completá tu perfil y publicá tu catálogo para empezar a
               compartirlo.
             </p>
           </div>
@@ -106,7 +93,7 @@ export default function Dashboard() {
                 : "/dashboard/portfolio"
             }
           >
-            Preparar mi portfolio <ArrowUpRight size={16} />
+            Preparar mi catálogo <span aria-hidden="true">↗</span>
           </Link>
         </div>
       )}
@@ -115,11 +102,10 @@ export default function Dashboard() {
           <div className="stat-card" key={s.label}>
             <div>
               <span>{s.label}</span>
-              <s.icon size={18} />
             </div>
-            <strong>{s.value === null ? "—" : s.value}</strong>
+            <strong>{s.loading ? <Sk inline w={52} h={26} /> : s.value ?? "—"}</strong>
             <small>
-              {s.value === null ? "Esperando datos" : "Datos de tu cuenta"}
+              {s.loading ? "Cargando" : s.value === null ? "No disponible por ahora" : "Datos de tu cuenta"}
             </small>
           </div>
         ))}
@@ -130,8 +116,7 @@ export default function Dashboard() {
       </p>
       <div className="quick-actions">
         <Link href="/dashboard/colecciones/nueva">
-          <Layers size={18} />
-          Crear colección <ArrowUpRight size={16} />
+          Crear colección <span aria-hidden="true">↗</span>
         </Link>
         <Button
           className="btn-outline"
@@ -142,46 +127,44 @@ export default function Dashboard() {
               .catch(() => toast.error("No pudimos copiarlo."))
           }
         >
-          <Copy size={17} />
           Copiar mi enlace
         </Button>
-        <span>{collections.data?.length ?? "—"} colecciones creadas</span>
+        <span>{collections.isLoading ? <Sk inline w={14} h={10} /> : collections.data?.length ?? "—"} colecciones creadas</span>
       </div>
       <div className="dashboard-columns">
         <section className="panel">
           <div className="panel-heading">
-            <h2>Tus últimas propiedades</h2>
-            <Link href="/dashboard/propiedades">
-              Ver todas <ArrowUpRight size={15} />
+            <h2>Tus últimos productos</h2>
+            <Link href="/dashboard/productos">
+              Ver todos <span aria-hidden="true">↗</span>
             </Link>
           </div>
           {properties.isError ? (
             <ErrorBox error={properties.error} />
           ) : properties.isLoading ? (
-            <div className="skeleton" style={{ height: 220 }} />
+            <RowsSkeleton />
           ) : rows.length ? (
             <div className="recent-list">
               {rows.slice(0, 4).map((r) => (
-                <Link key={r.id} href={`/dashboard/propiedades/${r.id}`}>
+                <Link key={r.id} href={`/dashboard/productos/${r.id}`}>
                   <div className="recent-image">
                     {r.images[0]?.url && <img src={r.images[0].url} alt="" />}
                   </div>
                   <div>
                     <strong>{r.title}</strong>
-                    <small>{r.neighborhood || r.city}</small>
+                    <small>{r.brand} · {r.model}</small>
                   </div>
                   <span>{price(r.price, r.currency)}</span>
-                  <ArrowUpRight size={16} />
                 </Link>
               ))}
             </div>
           ) : (
             <Empty
-              title="Acá va tu primera propiedad"
-              description="Empezá por las fotos, el precio y dónde está. Podés guardar un borrador y seguir después."
+              title="Acá va tu primer producto"
+              description="Empezá por el modelo, el precio y el estado. Podés guardar un borrador y seguir después."
               action={
-                <AddLink to="/dashboard/propiedades/nueva">
-                  Agregar propiedad
+                <AddLink to="/dashboard/productos/nueva">
+                  Agregar producto
                 </AddLink>
               }
             />
@@ -190,10 +173,11 @@ export default function Dashboard() {
         <section className="panel">
           <div className="panel-heading">
             <h2>Últimas reseñas</h2>
-            <Star size={17} />
           </div>
           {reviews.isError ? (
             <ErrorBox error={reviews.error} />
+          ) : reviews.isLoading ? (
+            <ReviewLinesSkeleton />
           ) : reviews.data?.length ? (
             reviews.data.slice(0, 3).map((r) => (
               <div className="review-snippet" key={r.id}>
@@ -211,7 +195,7 @@ export default function Dashboard() {
               description="Invitá a un cliente a compartir su experiencia."
               action={
                 <Link className="text-link" href="/dashboard/resenas">
-                  Solicitar una reseña <ArrowUpRight size={16} />
+                  Solicitar una reseña <span aria-hidden="true">↗</span>
                 </Link>
               }
             />
@@ -220,7 +204,4 @@ export default function Dashboard() {
       </div>
     </>
   );
-}
-function GlobeIcon() {
-  return <House size={24} />;
 }

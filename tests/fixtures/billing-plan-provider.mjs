@@ -38,30 +38,45 @@ globalThis.fetch = async (input, options = {}) => {
     const [code,status] = errors[state.scenario];
     return respond({code,message:'private-provider-detail test-secret-not-real'},status);
    }
-   if (method === 'GET') return respond(state.registry ? [state.registry] : []);
+   const key = url.searchParams.get('key')?.replace(/^eq\./,'') || body?.key;
+   const registry = key === 'premium' ? state.registry : state.registries?.[key];
+   if (method === 'GET') return respond(registry ? [registry] : []);
    state.registryWrites = (state.registryWrites || 0) + 1;
-   if (method === 'POST') { state.registry ||= {key:'premium',provider_plan_id:null,creation_started:false}; return respond(null, 204); }
+   if (method === 'POST') {
+    state.registries ||= {};
+    state.registries[key] ||= {...body,provider_plan_id:null,creation_started:false};
+    return respond(null, 204);
+   }
    if (method === 'PATCH') {
-    if (url.searchParams.get('creation_started') === 'eq.false' && state.registry.creation_started) return respond([]);
-    Object.assign(state.registry, body);
-    return respond(url.searchParams.has('select') ? [{key:'premium'}] : null, url.searchParams.has('select') ? 200 : 204);
+    if (!registry || (url.searchParams.get('creation_started') === 'eq.false' && registry.creation_started)) return respond([]);
+    Object.assign(registry, body);
+    return respond(url.searchParams.has('select') ? [{key}] : null, url.searchParams.has('select') ? 200 : 204);
    }
   }
  }
  if (url.origin === 'https://api.mercadopago.com') {
-  if (url.pathname === '/users/me' && method === 'GET') return respond({id:101,site_id:'MLA',tags:state.scenario === 'real-account' ? [] : ['test_user']});
+  if (url.pathname === '/users/me' && method === 'GET') return respond({id:state.sellerId || 101,site_id:'MLA',tags:state.scenario === 'test-account' || String(state.sellerId) === '3779671542' ? ['test_user'] : []});
+  if (url.pathname === '/preapproval_plan/search' && method === 'GET') {
+   if (state.scenario === 'search-failure') return respond({},503);
+   const plans = state.searchPlans || (state.plan ? [state.plan] : []);
+   const offset = Number(url.searchParams.get('offset') || 0), limit = state.pageSize || 10;
+   (state.searchOffsets ||= []).push(offset);
+   return respond({results:plans.slice(offset,offset+limit),paging:{offset,limit,total:plans.length}});
+  }
   if (url.pathname === '/preapproval_plan' && method === 'POST') {
    state.creates = (state.creates || 0) + 1;
-   state.plan = {...body,id:'test-plan-123',collector_id:101,status:'active'};
+   state.plan = {...body,id:'test-plan-123',collector_id:state.sellerId || 101,status:'active'};
    if (state.scenario === 'ambiguous') {
     await writeFile(file,JSON.stringify(state));
     throw new Error('network timeout simulated by test');
    }
    return respond(state.plan);
   }
-  if (url.pathname === '/preapproval_plan/test-plan-123' && method === 'GET') {
+  if (url.pathname.startsWith('/preapproval_plan/') && method === 'GET') {
    if (state.scenario === 'verification-failure' && !state.failedOnce) { state.failedOnce = true; return respond({},503); }
-   return respond(state.plan);
+   const id = url.pathname.split('/').at(-1);
+   const plan = [state.plan,...(state.searchPlans || [])].find(p=>p?.id === id);
+   return plan ? respond(plan) : respond({},404);
   }
  }
  throw new Error('Unexpected network operation blocked by isolated test fixture');

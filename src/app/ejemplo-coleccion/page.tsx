@@ -1,4 +1,4 @@
-import { CollectionView } from "@/screens/Public";
+import { CollectionView } from "@/screens/Catalog";
 import { demoProfile, demoProperties } from "@/lib/demo";
 import type { PublicCollection } from "@/types/domain";
 export const metadata = {
@@ -8,7 +8,7 @@ export const metadata = {
 export default function Page() {
   const data = {
     collection: {
-      name: "Tu próximo lugar en la ciudad",
+      name: "iPhones disponibles",
       description:
         "Una selección ficticia de demostración. Sin datos de clientes reales.",
       created_at: "2026-10-01T12:00:00Z",

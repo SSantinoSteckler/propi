@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublicPortfolio } from "@/lib/public-data";
 import { publicMetadata, webOrigin } from "@/lib/seo";
-import { PortfolioView } from "@/screens/Public";
+import { CatalogView } from "@/screens/Catalog";
 import JsonLd from "@/components/JsonLd";
 type Props = { params: Promise<{ username: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -10,12 +10,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await getPublicPortfolio(username);
   if (!data)
     return publicMetadata({
-      title: "Portfolio no disponible | Propi",
+      title: "Catálogo no disponible | Propi",
       noindex: true,
     });
   const p = data.profile;
   return publicMetadata({
-    title: `${p.first_name} ${p.last_name} | Portfolio inmobiliario`,
+    title: `${p.agency || `${p.first_name} ${p.last_name}`} | Catálogo de productos`,
     description: p.bio,
     path: `/${p.username}`,
     image: p.avatar_path
@@ -33,16 +33,14 @@ export default async function Page({ params }: Props) {
       <JsonLd
         value={{
           "@context": "https://schema.org",
-          "@type": "ProfilePage",
+          "@type": "Store",
           url: `${webOrigin()}/${p.username}`,
-          mainEntity: {
-            "@type": "Person",
-            name: `${p.first_name} ${p.last_name}`,
-            description: p.bio,
-          },
+          name: p.agency || `${p.first_name} ${p.last_name}`,
+          description: p.bio,
+          areaServed: "Argentina",
         }}
       />
-      <PortfolioView data={data} demo={false} />
+      <CatalogView data={data} demo={false} />
     </>
   );
 }

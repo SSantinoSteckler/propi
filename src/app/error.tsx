@@ -1,5 +1,6 @@
 "use client";
 import { Button } from "../components/ui";
+import { SUPPORT_EMAIL } from "../lib/contact";
 export default function ErrorPage({
   reset,
 }: {
@@ -8,10 +9,10 @@ export default function ErrorPage({
 }) {
   return (
     <main className="container section">
-      <h1>No pudimos cargar este espacio.</h1>
+      <h1>No pudimos cargar esta página.</h1>
       <p>
-        Intentá nuevamente. Si el problema continúa, el operador debe revisar la
-        configuración del servicio.
+        Intentá nuevamente en unos minutos. Si el problema continúa, escribinos a{" "}
+        <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
       </p>
       <Button onClick={reset}>Volver a intentar</Button>
     </main>

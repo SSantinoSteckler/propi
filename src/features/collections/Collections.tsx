@@ -28,9 +28,9 @@ import {
   AddLink,
   Button,
   Empty,
-  Loading,
   ErrorBox,
 } from "../../components/ui";
+import { ChecklistSkeleton, CollectionsSkeleton, FormSkeleton } from "../../components/Skeletons";
 import { copyLink, errorMessage, price } from "../../lib/utils";
 export function Collections() {
   const query = useQuery({
@@ -43,7 +43,7 @@ export function Collections() {
       <PageHeading
         eyebrow="UNA SELECCIÓN MÁS PERSONAL"
         title="Colecciones"
-        description="Las propiedades indicadas para cada búsqueda. Un enlace para compartirlas."
+        description="Armá selecciones de productos y compartilas en un enlace."
         action={
           <AddLink to="/dashboard/colecciones/nueva">Crear colección</AddLink>
         }
@@ -54,13 +54,13 @@ export function Collections() {
         sin consentimiento.
       </div>
       {query.isLoading ? (
-        <Loading />
+        <CollectionsSkeleton />
       ) : query.isError ? (
         <ErrorBox error={query.error} />
       ) : !query.data?.length ? (
         <Empty
           title="Una selección puede abrir una puerta"
-          description="Elegí propiedades de tu catálogo y compartilas juntas."
+          description="Elegí productos de tu catálogo y compartilos juntos."
           action={
             <AddLink to="/dashboard/colecciones/nueva">
               Crear mi primera colección
@@ -183,17 +183,19 @@ export function CollectionEditor() {
       </Link>
       <PageHeading
         title={id ? "Una selección a medida." : "Creá una colección."}
-        description="Un nombre, las propiedades y un enlace para compartir."
+        description="Un nombre, los productos y un enlace para compartir."
       />
       {collection.isError ? (
         <ErrorBox error={collection.error} />
+      ) : collection.isLoading ? (
+        <FormSkeleton label="Cargando la colección…" fields={2} />
       ) : (
         <form
           className="form-panel"
           onSubmit={async (e) => {
             e.preventDefault();
             if (ids.length === 0) {
-              toast.error("Elegí al menos una propiedad.");
+              toast.error("Elegí al menos un producto.");
               return;
             }
             setBusy(true);
@@ -218,7 +220,7 @@ export function CollectionEditor() {
               maxLength={120}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Una selección para tu próxima mudanza"
+            placeholder="Celulares disponibles esta semana"
             />
           </label>
           <p className="form-note">
@@ -240,11 +242,12 @@ export function CollectionEditor() {
             />
             Enlace activo
           </label>
-          <h2>Elegí las propiedades</h2>
+          <h2>Elegí los productos</h2>
           {properties.isError && <ErrorBox error={properties.error} />}
           <div className="property-checklist">
+            {properties.isLoading && <ChecklistSkeleton />}
             {properties.data
-              ?.filter((p) => !p.archived)
+              ?.filter((p) => p.catalog_ready && !p.archived)
               .map((p) => (
                 <label className="checkbox-label" key={p.id}>
                   <input
@@ -268,7 +271,7 @@ export function CollectionEditor() {
               ))}
           </div>
           <p className="form-note">
-            Solo las propiedades publicadas se mostrarán en el enlace
+            Solo los productos publicados se mostrarán en el enlace
             compartido.
           </p>
           {ids.length > 0 && (
@@ -279,13 +282,13 @@ export function CollectionEditor() {
                   <li key={pid}>
                     <span>
                       {properties.data?.find((p) => p.id === pid)?.title ||
-                        "Propiedad"}
+                        "Producto"}
                     </span>
                     <button
                       className="icon-btn"
                       type="button"
                       disabled={i === 0}
-                      aria-label="Subir propiedad"
+                      aria-label="Subir producto"
                       onClick={() => move(i, -1)}
                     >
                       <ArrowUp size={15} />
@@ -294,7 +297,7 @@ export function CollectionEditor() {
                       className="icon-btn"
                       type="button"
                       disabled={i === ids.length - 1}
-                      aria-label="Bajar propiedad"
+                      aria-label="Bajar producto"
                       onClick={() => move(i, 1)}
                     >
                       <ArrowDown size={15} />

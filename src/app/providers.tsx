@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
+import { NavigationProgress } from "../components/NavigationProgress";
 import { AuthProvider } from "../features/auth/AuthProvider";
 import { ThemeProvider, useTheme, type Theme } from "../features/theme/ThemeProvider";
 
@@ -23,6 +24,7 @@ export default function Providers({ children, initialTheme }: { children: React.
     <ThemeProvider initialTheme={initialTheme}>
     <QueryClientProvider client={client}>
       <AuthProvider>
+        <NavigationProgress />
         {children}
         <Notifications />
       </AuthProvider>

@@ -1,1 +1,1 @@
-export { PropertyPreview as default } from "@/screens/Public";
+export { ProductPreview as default } from "@/screens/Catalog";

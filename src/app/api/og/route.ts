@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { publicDb, signed } from "@/lib/public-data";
 import type { PublicPortfolio } from "@/types/domain";
 export const runtime = "nodejs";
@@ -20,9 +21,16 @@ export async function GET(request: Request) {
     if (!url) return new Response(null, { status: 404 });
     const upstream = await fetch(url, { cache: "no-store" });
     if (!upstream.ok) return new Response(null, { status: 404 });
-    return new Response(await upstream.arrayBuffer(), {
+    // JPEG 1200 × 630: WhatsApp and Facebook do not reliably preview WebP.
+    const image = await sharp(Buffer.from(await upstream.arrayBuffer()))
+      .rotate()
+      .resize(1200, 630, { fit: "contain", background: "#f5f7fa" })
+      .flatten({ background: "#f5f7fa" })
+      .jpeg({ quality: 82 })
+      .toBuffer();
+    return new Response(new Uint8Array(image), {
       headers: {
-        "Content-Type": upstream.headers.get("content-type") || "image/webp",
+        "Content-Type": "image/jpeg",
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
       },

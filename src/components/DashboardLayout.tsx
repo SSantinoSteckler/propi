@@ -6,34 +6,22 @@ import { usePathname } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import {
-  LayoutDashboard,
-  House,
-  Layers,
-  MessageSquare,
-  ChartNoAxesCombined,
-  Globe,
-  Settings,
-  LogOut,
-  Menu,
-  ArrowUpRight,
-  CircleDot,
-  CreditCard,
-} from "lucide-react";
+import { Menu } from "lucide-react";
 import { Logo } from "./ui";
+import { Sk } from "./Skeletons";
 import { getProfile, getPlan } from "../services/data";
 import { db } from "../lib/supabase";
 import { useProfileAvatar } from "../hooks/useProfileAvatar";
 import { ThemeToggle } from "../features/theme/ThemeProvider";
 const links = [
-  ["", "Resumen", LayoutDashboard],
-  ["propiedades", "Mis propiedades", House],
-  ["colecciones", "Colecciones", Layers],
-  ["resenas", "Reseñas", MessageSquare],
-  ["estadisticas", "Estadísticas", ChartNoAxesCombined],
-  ["portfolio", "Mi portfolio", Globe],
-  ["billing", "Planes y facturación", CreditCard],
-  ["configuracion", "Configuración", Settings],
+  ["", "Resumen"],
+  ["productos", "Mis productos"],
+  ["colecciones", "Colecciones"],
+  ["resenas", "Reseñas"],
+  ["estadisticas", "Estadísticas"],
+  ["portfolio", "Mi tienda"],
+  ["billing", "Planes y facturación"],
+  ["configuracion", "Configuración"],
 ] as const;
 export default function DashboardLayout({
   children,
@@ -54,7 +42,7 @@ export default function DashboardLayout({
         <Logo />
         <span className="sidebar-label">TU ESPACIO DE TRABAJO</span>
         <nav>
-          {links.map(([path, label, Icon]) => (
+          {links.map(([path, label]) => (
             <Link
               key={path}
               href={`/dashboard${path ? `/${path}` : ""}`}
@@ -79,24 +67,24 @@ export default function DashboardLayout({
               }
               onClick={() => setOpen(false)}
             >
-              <Icon size={19} />
               {label}
             </Link>
           ))}
         </nav>
         <div className="sidebar-bottom">
           <div className="plan-notice">
-            <CircleDot size={18} />
             <strong>
-              Tu plan {plan.data?.plan === "pro" ? "Pro" : "Free"}
+              Tu plan {plan.isLoading ? <Sk inline w={34} h={10} /> : plan.data?.plan === "pro" ? "Premium" : "Free"}
             </strong>
             <p>
-              {plan.data?.plan === "pro"
+              {plan.isLoading
+                ? <><Sk inline w="95%" h={8} /><Sk inline w="60%" h={8} /></>
+                : plan.data?.plan === "pro"
                 ? "Más espacio para tu catálogo y personalización."
-                : "Hasta 5 propiedades y una colección activa."}
+                : "Hasta 5 productos y una colección activa."}
             </p>
             <Link href="/dashboard/billing">
-              Ver mi plan <ArrowUpRight size={14} />
+              Ver mi plan <span aria-hidden="true">↗</span>
             </Link>
           </div>
           <button
@@ -111,7 +99,6 @@ export default function DashboardLayout({
               router.push("/login");
             }}
           >
-            <LogOut size={18} />
             Cerrar sesión
           </button>
         </div>
@@ -140,8 +127,8 @@ export default function DashboardLayout({
           <div>
             <ThemeToggle />
             {profile.data?.published && (
-              <Link className="portfolio-shortcut" aria-label="Ver mi portfolio" href={`/${profile.data.username}`} target="_blank">
-                Ver mi portfolio <ArrowUpRight size={15} />
+              <Link className="portfolio-shortcut" aria-label="Ver mi catálogo" href={`/${profile.data.username}`} target="_blank">
+                Ver mi catálogo <span aria-hidden="true">↗</span>
               </Link>
             )}
             <Link
@@ -156,13 +143,15 @@ export default function DashboardLayout({
                   alt="Tu foto de perfil"
                   onError={() => setFailedAvatar(avatar.data)}
                 />
+              ) : profile.isLoading ? (
+                <Sk inline w="100%" h="100%" r={0} />
               ) : (
                 <span>{`${profile.data?.first_name?.[0] || "P"}${profile.data?.last_name?.[0] || ""}`}</span>
               )}
             </Link>
           </div>
         </header>
-        <main className="dashboard-content">{children}</main>
+        <main className="dashboard-content"><div className="view-enter" key={pathname}>{children}</div></main>
         <footer className="dashboard-footer">
           Tu trabajo tiene un lugar propio. <strong>propi.</strong>
         </footer>

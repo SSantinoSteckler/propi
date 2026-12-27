@@ -3,6 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { PageHeading } from "../components/ui";
+import { EMAIL_ACCESS } from "../lib/config";
+import { Sk } from "../components/Skeletons";
 import { getPlan } from "../services/data";
 import { useAuth } from "../features/auth/AuthProvider";
 import { ContactCard } from "../components/ContactCard";
@@ -22,32 +24,36 @@ export default function Settings() {
           <input value={session?.user.email || ""} readOnly />
         </label>
         <p className="form-note">
-          Este email es privado y no se muestra en tu portfolio.
+          Este email es privado y no se muestra en tu catálogo.
         </p>
-        <Link className="btn btn-outline" href="/recuperar">
-          Cambiar contraseña
-        </Link>
+        {EMAIL_ACCESS && (
+          <Link className="btn btn-outline" href="/recuperar">
+            Cambiar contraseña
+          </Link>
+        )}
       </section>
       <section className="form-panel">
         <span className="eyebrow">TU PLAN ACTUAL</span>
         <h2>
           {plan.isLoading
-            ? "Cargando…"
+            ? <Sk inline w={72} h={20} />
             : plan.data?.plan === "pro"
-              ? "Pro"
+              ? "Premium"
               : "Free"}
         </h2>
         <p>
-          {plan.data?.plan === "pro"
-            ? "Hasta 1.000 propiedades y colecciones, colores y portada personalizados."
-            : "Un portfolio, hasta 5 propiedades publicadas, una colección activa, reseñas y métricas básicas."}
+          {plan.isLoading
+            ? <Sk inline w="70%" h={11} />
+            : plan.data?.plan === "pro"
+            ? "Hasta 1.000 productos y colecciones, colores y portada personalizados."
+            : "Un catálogo, hasta 5 productos publicados, una colección activa, reseñas y métricas básicas."}
         </p>
         <Link className="btn btn-outline" href="/dashboard/billing">Ver planes y facturación</Link>
       </section>
       <section className="form-panel">
         <h2>Tus datos</h2>
         <p>
-          Podés despublicar tu portfolio desde Mi portfolio. Para solicitudes
+          Podés despublicar tu catálogo desde Mi tienda. Para solicitudes
           sobre datos o moderación, escribinos por el canal de contacto de abajo.
         </p>
         <Link className="text-link" href="/privacidad">

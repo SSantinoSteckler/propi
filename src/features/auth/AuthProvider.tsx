@@ -11,6 +11,7 @@ import type { Session } from "@supabase/supabase-js";
 
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
+import { Splash } from "../../components/Skeletons";
 const AuthContext = createContext<{
   session: Session | null;
   loading: boolean;
@@ -55,8 +56,8 @@ export function Protected({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!loading && !session) router.replace("/login");
   }, [loading, session, router]);
-  if (loading) return <div className="page skeleton">Cargando tu espacio…</div>;
+  if (loading) return <Splash>Cargando tu espacio…</Splash>;
   if (!session)
-    return <div className="page skeleton">Abriendo el inicio de sesión…</div>;
+    return <Splash>Abriendo el inicio de sesión…</Splash>;
   return children;
 }

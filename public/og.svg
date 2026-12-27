@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#e9eedf"/><text x="90" y="145" fill="#24594c" font-family="sans-serif" font-size="60" font-weight="bold">propi.</text><text x="90" y="290" fill="#252c29" font-family="sans-serif" font-size="74">Todas tus propiedades.</text><text x="90" y="385" fill="#477052" font-family="sans-serif" font-size="90">Un solo link.</text><text x="90" y="510" fill="#718266" font-family="sans-serif" font-size="29">Tu portfolio inmobiliario profesional.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0c1b31"/><stop offset="1" stop-color="#315b89"/></linearGradient><linearGradient id="screen" x2="1" y2="1"><stop stop-color="#1e3d64"/><stop offset="1" stop-color="#89c7ff"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="990" cy="170" r="285" fill="#96c8ff" opacity=".07"/>
+  <text x="80" y="120" fill="#9bd1ff" font-family="Arial,sans-serif" font-size="48" font-weight="bold">propi.</text>
+  <text x="80" y="265" fill="white" font-family="Arial,sans-serif" font-size="68" font-weight="bold">Vendé tecnología</text>
+  <text x="80" y="345" fill="#9bd1ff" font-family="Arial,sans-serif" font-size="68" font-weight="bold">con tu propio catálogo.</text>
+  <text x="80" y="430" fill="#c7d7e9" font-family="Arial,sans-serif" font-size="28">iPhones · celulares · electrodomésticos</text>
+  <text x="80" y="480" fill="#c7d7e9" font-family="Arial,sans-serif" font-size="28">Mostrá el estado. Compartí el link. Cerrá por WhatsApp.</text>
+  <g transform="translate(900 90) rotate(10 120 220)"><rect width="215" height="430" rx="36" fill="#8ba7c2"/><rect x="7" y="7" width="201" height="416" rx="31" fill="url(#screen)"/><rect x="69" y="7" width="80" height="18" rx="8" fill="#101e34"/><path d="M15 360C120 280 160 240 208 210v205H15Z" fill="#fff" opacity=".17"/></g>
+</svg>

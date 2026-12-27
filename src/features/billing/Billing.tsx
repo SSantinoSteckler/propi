@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, CreditCard, ExternalLink, RefreshCw, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button, ErrorBox, PageHeading } from "../../components/ui";
+import { BillingSkeleton } from "../../components/Skeletons";
 import { db } from "../../lib/supabase";
 import type { BillingStatus } from "../../lib/billing/types";
 import { billingPresentation } from "../../lib/billing/presentation";
@@ -36,6 +37,13 @@ export default function Billing({ returning = false }: { returning?: boolean }) 
   useEffect(() => {
     if (query.data) client.setQueryData(["plan"], { plan: query.data.entitlements.plan });
   }, [query.data, client]);
+  const { refetch } = query;
+  useEffect(() => {
+    // Al volver atrás desde Mercado Pago el navegador puede restaurar la página con el botón aún ocupado.
+    const restored = (event: PageTransitionEvent) => { if (event.persisted) { setBusy(false); void refetch(); } };
+    window.addEventListener("pageshow", restored);
+    return () => window.removeEventListener("pageshow", restored);
+  }, [refetch]);
   const data = query.data, agreement = data?.agreement;
   const premium = data?.entitlements.premium;
   const view = data ? billingPresentation(data) : null;
@@ -58,8 +66,8 @@ export default function Billing({ returning = false }: { returning?: boolean }) 
     finally { setBusy(false); }
   }
   const cancelControl = view?.canCancel && <div className="billing-cancel">
-    {!confirm ? <Button className="btn-outline" onClick={() => setConfirm(true)}>{view.checkoutPending && view.priceConflict ? "Descartar contratación anterior" : view.cancelLabel}</Button> : <div role="group" aria-label="Confirmar cancelación de Premium">
-      <p>{view.checkoutPending ? "Vamos a cancelar esta contratación sin completar en Mercado Pago. Después podrás contratar Premium al precio actual. Tu plan actual no cambia." : "Vamos a cancelar la suscripción de Premium en Mercado Pago para detener futuros cobros. El acceso ya pagado se conserva hasta su vencimiento, salvo reintegros o contracargos."} No se borra tu catálogo.</p>
+    {!confirm ? <Button className="btn-outline" onClick={() => setConfirm(true)}>{view.cancelLabel}</Button> : <div role="group" aria-label="Confirmar cancelación de Premium">
+      <p>Vamos a cancelar la suscripción de Premium en Mercado Pago para detener futuros cobros. El acceso ya pagado se conserva hasta su vencimiento, salvo reintegros o contracargos. No se borra tu catálogo.</p>
       <div className="inline-actions"><Button busy={busy} onClick={cancel}>Confirmar cancelación</Button><Button disabled={busy} className="btn-outline" onClick={() => setConfirm(false)}>Volver</Button></div>
     </div>}
   </div>;
@@ -69,16 +77,16 @@ export default function Billing({ returning = false }: { returning?: boolean }) 
         description="Revisá tu plan, los cobros y la renovación desde un solo lugar."
         action={<Button className="btn-outline" busy={query.isFetching} onClick={() => { setPolls(0); void query.refetch(); }}><RefreshCw size={16} />Actualizar estado</Button>} />
       {query.isError && <ErrorBox error={query.error} />}
-      {query.isPending && <div className="skeleton" style={{ height: 280 }} role="status">Consultando tu cuenta…</div>}
+      {query.isPending && <BillingSkeleton />}
       {data && <>
         {data.temporary_price && <div className="notice" role="status">Precio temporal de prueba: {money(data.catalog.amount)} por mes para nuevas suscripciones. Es un cobro real y recurrente; podés cancelar la renovación desde acá.</div>}
-        {returning && <div className="notice" role="status">{premium ? "Premium ya está habilitado en tu cuenta." : polls >= 12 ? "La confirmación está demorando. Podés volver más tarde o actualizar el estado; no hace falta contratar otra vez." : "Volver de Mercado Pago no confirma el pago. Estamos consultando la autorización y el cobro."}</div>}
-        {agreement?.sync_error && <div className="notice error" role="alert">Hay una verificación pendiente. Conservamos el último estado validado y no vamos a crear otra suscripción mientras se resuelve.</div>}
+        {returning && <div className="notice" role="status">{premium ? "Premium ya está habilitado en tu cuenta." : polls >= 12 && view?.checkoutPending ? "Todavía no vemos un pago. Si no lo terminaste, ingresá tu email abajo y volvé a intentarlo." : polls >= 12 ? "La confirmación está demorando. Podés volver más tarde o actualizar el estado; no hace falta contratar otra vez." : "Volver de Mercado Pago no confirma el pago. Estamos consultando la autorización y el cobro."}</div>}
+        {agreement?.sync_error && !view?.checkoutPending && <div className="notice error" role="alert">Hay una verificación pendiente. Conservamos el último estado validado y no vamos a crear otra suscripción mientras se resuelve.</div>}
         <div className="billing-grid">
           <section className="form-panel">
             <span className="eyebrow">TU PLAN ACTUAL</span>
             <h2>{premium ? "Premium" : "Free"}</h2>
-            <p>{premium ? "Tenés acceso a las funciones Premium." : "Tu portfolio profesional, sin costo mensual. Free no tiene cobros ni renovación."}</p>
+            <p>{premium ? "Tenés acceso a las funciones Premium." : "Tu catálogo online, sin costo mensual. Free no tiene cobros ni renovación."}</p>
             {data.entitlements.access_until && <p>Acceso ya abonado hasta el <strong>{date(data.entitlements.access_until)}</strong>.</p>}
             {!premium && view?.open && !view.checkoutPending && <p>La contratación de Premium todavía no habilitó el acceso. Revisá su estado más abajo.</p>}
             {premium && canceled && <div className="notice">Tu acceso ya pagado se conserva. La renovación de Premium está cancelada.</div>}
@@ -87,19 +95,15 @@ export default function Billing({ returning = false }: { returning?: boolean }) 
             <span className="eyebrow">MÁS ESPACIO PARA TU CATÁLOGO</span>
             <h2>{data.catalog.name}</h2>
             <p className="billing-price">{money(data.catalog.amount)} <small>/ mes</small></p>
-            <ul className="billing-benefits">{["Más propiedades y colecciones publicadas", "Color y portada personalizados", "Portfolio, WhatsApp, reseñas y métricas básicas"].map((text) => <li key={text}><Check size={16} />{text}</li>)}</ul>
-            <small>Hasta 1.000 propiedades publicadas y 1.000 colecciones activas como límite técnico. Las estadísticas avanzadas todavía no están implementadas.</small>
-            {!premium && view?.checkoutPending && <div className="notice" role="status">
-              <p>{view.priceConflict ? "Tenés una contratación anterior sin completar. Descartala para contratar Premium al precio actual." : "Tu contratación quedó sin completar en Mercado Pago. Podés continuar para autorizar el pago o cancelarla."}</p>
-              {cancelControl}
-            </div>}
+            <ul className="billing-benefits">{["Más productos y colecciones publicadas", "Color y portada personalizados", "Catálogo, WhatsApp, reseñas y métricas básicas"].map((text) => <li key={text}><Check size={16} />{text}</li>)}</ul>
+            <small>Hasta 1.000 productos publicados y 1.000 colecciones activas.</small>
             {!premium && !view?.priceConflict && <form onSubmit={subscribe}>
               <label>Email de tu cuenta de Mercado Pago<input name="payer_email" type="email" autoComplete="email" required maxLength={254} placeholder="El email con el que vas a pagar" disabled={busy || !view?.canCheckout} /></label>
               <p className="form-note">Puede ser distinto del email con el que ingresás a Propi. No te pedimos datos de tarjeta.</p>
-              <Button type="submit" busy={busy} disabled={!view?.canCheckout}><CreditCard size={17} />{view?.checkoutPending ? "Continuar en Mercado Pago" : "Contratar Premium"}<ExternalLink size={15} /></Button>
+              <Button type="submit" busy={busy} disabled={!view?.canCheckout}><CreditCard size={17} />Continuar con Mercado Pago<ExternalLink size={15} /></Button>
               <p className="form-note">Renovación automática mensual. Revisás y autorizás los cobros en Mercado Pago; podés cancelar la renovación desde acá.</p>
             </form>}
-            {!premium && !view?.checkoutPending && (view?.priceConflict ? <div className="notice">Ya tenés una suscripción de Premium con otro importe. Revisá su estado más abajo antes de contratar nuevamente.</div> : !data.available && <div className="notice">La contratación todavía no está habilitada. Tu plan actual sigue disponible.</div>)}
+            {!premium && (view?.priceConflict ? <div className="notice">Ya tenés una suscripción de Premium con otro importe. Revisá su estado más abajo antes de contratar nuevamente.</div> : !data.available && <div className="notice">La contratación todavía no está habilitada. Tu plan actual sigue disponible.</div>)}
             {!premium && agreement?.creation_state === "failed" && <div className="notice">No se pudo iniciar la contratación anterior. Podés volver a intentar.</div>}
             <p className="billing-security"><ShieldCheck size={16} />El pago se completa en el sitio de Mercado Pago.</p>
           </section>
@@ -111,7 +115,7 @@ export default function Billing({ returning = false }: { returning?: boolean }) 
           {agreement.status === "authorized" && !premium && <div className="notice">La autorización está registrada. Para habilitar Premium necesitamos confirmar un cobro aprobado con acceso vigente.</div>}
           {agreement.next_payment_date && agreement.status === "authorized" && !canceled && <p>Próximo intento de cobro informado por Mercado Pago: {date(agreement.next_payment_date)}.</p>}
           {agreement.status === "paused" && <p>La suscripción está pausada en Mercado Pago. El acceso depende del período ya abonado.</p>}
-          {canceled && <p>Este acuerdo de Premium está cancelado y no tiene renovación. Tus propiedades y colecciones se conservan.</p>}
+          {canceled && <p>Este acuerdo de Premium está cancelado y no tiene renovación. Tus productos y colecciones se conservan.</p>}
           {cancelControl}
         </section>}
         <section className="form-panel">
@@ -120,7 +124,7 @@ export default function Billing({ returning = false }: { returning?: boolean }) 
             <span>{payment.paid_at ? date(payment.paid_at) : "Sin fecha de aprobación"}</span><strong>{money(Number(payment.amount))}</strong><span>{labels[payment.status] || "En revisión"}</span>
           </div>)}</div>}
         </section>
-        <p className="form-note">Free conserva hasta cinco propiedades publicadas y una colección activa. Si volvés a Free con más contenido, podés editarlo o retirarlo; se bloquean nuevas publicaciones que superen el límite. <Link href="/terminos">Ver términos</Link>.</p>
+        <p className="form-note">Free conserva hasta cinco productos publicados y una colección activa. Si volvés a Free con más contenido, podés editarlo o retirarlo; se bloquean nuevas publicaciones que superen el límite. <Link href="/terminos">Ver términos</Link> · <Link href="/arrepentimiento">Botón de arrepentimiento</Link>.</p>
       </>}
     </>
   );

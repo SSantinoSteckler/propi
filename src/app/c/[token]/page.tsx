@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublicCollection } from "@/lib/public-data";
 import { publicMetadata } from "@/lib/seo";
-import { CollectionView } from "@/screens/Public";
+import { CollectionView } from "@/screens/Catalog";
 type Props = { params: Promise<{ token: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { token } = await params;

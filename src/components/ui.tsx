@@ -3,16 +3,12 @@
 import Link from "next/link";
 import { ArrowUpRight, Loader2, Plus, SearchX } from "lucide-react";
 import type { ReactNode } from "react";
+import { BrandMark } from "./BrandMark";
+import { ProductsSkeleton } from "./Skeletons";
 export function Logo() {
   return (
     <Link className="logo" href="/" aria-label="Propi, inicio">
-      <span className="logo-mark">
-        <svg width="24" height="26" viewBox="0 0 24 26" fill="none" aria-hidden="true">
-          <path d="M5 23V10a7 7 0 0 1 14 0v13" stroke="currentColor" strokeWidth="1.8" />
-          <path d="m10 23 5-2V9l-5 2v12Z" fill="currentColor" />
-          <path d="M3 23h18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
-      </span>
+      <BrandMark />
       propi<span className="logo-dot">.</span>
     </Link>
   );
@@ -26,6 +22,7 @@ export function Button({
     <button
       {...props}
       disabled={busy || props.disabled}
+      aria-busy={busy || undefined}
       className={`btn ${props.className || ""}`}
     >
       {busy ? <Loader2 className="spin" size={17} /> : null}
@@ -51,15 +48,7 @@ export function Empty({
     </div>
   );
 }
-export function Loading() {
-  return (
-    <div className="card-grid">
-      {[1, 2, 3].map((i) => (
-        <div key={i} className="skeleton" style={{ height: 320 }} />
-      ))}
-    </div>
-  );
-}
+export const Loading = ProductsSkeleton;
 export function PageHeading({
   eyebrow,
   title,
@@ -67,7 +56,7 @@ export function PageHeading({
   action,
 }: {
   eyebrow?: string;
-  title: string;
+  title: ReactNode;
   description?: string;
   action?: ReactNode;
 }) {

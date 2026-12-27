@@ -1,25 +1,25 @@
 import { test, expect } from "./fixtures";
-test("landing → portfolio de ejemplo → ficha → colección", async ({ page }) => {
+test("landing → catálogo de ejemplo → ficha → colección", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Todas tus/ })).toBeVisible();
-  await page.getByRole("link", { name: "Ver un ejemplo", exact: true }).click();
+  await expect(page.getByRole("heading", { name: /Vendé tecnología/ })).toBeVisible();
+  await page.getByRole("link", { name: /Ver catálogo de ejemplo/ }).click();
   await expect(
-    page.getByRole("heading", { name: "Martina González", exact: true, level: 1 }),
+    page.getByRole("heading", { name: "NOVA TECH", exact: true, level: 1 }),
   ).toBeVisible();
   await expect(
-    page.getByText(/^PORTFOLIO DE EJEMPLO · Perfiles, propiedades/),
+    page.getByText(/^CATÁLOGO DE EJEMPLO/),
   ).toBeVisible();
-  await page.getByRole("link", { name: /Luz, diseño/ }).click();
+  await page.getByRole("link", { name: /iPhone 15 Pro Max 256 GB/ }).click();
   await expect(
     page.getByRole("heading", {
-      name: "Luz, diseño y un balcón para disfrutar",
+      name: "iPhone 15 Pro Max 256 GB · Titanio natural",
       exact: true,
     }),
   ).toBeVisible();
   await page.goto("/ejemplo-coleccion");
   await expect(
     page.getByRole("heading", {
-      name: "Tu próximo lugar en la ciudad",
+      name: "iPhones disponibles",
       exact: true,
     }),
   ).toBeVisible();
@@ -35,7 +35,7 @@ test("rutas privadas requieren iniciar sesión", async ({ page }) => {
     page.getByRole("heading", { name: "Qué bueno verte." }),
   ).toBeVisible();
 });
-test("Next entrega el portfolio de ejemplo sin JavaScript", async ({
+test("Next entrega el catálogo de ejemplo sin JavaScript", async ({
   browser,
   request,
 }) => {
@@ -43,7 +43,7 @@ test("Next entrega el portfolio de ejemplo sin JavaScript", async ({
   expect(response.status()).toBe(200);
   expect(response.headers()["x-robots-tag"]).toContain("noindex");
   const html = await response.text();
-  expect(html).toMatch(/<h1[^>]*>Martina/);
+  expect(html).toMatch(/<h1[^>]*>NOVA TECH/);
   expect(html).toContain("nonce=");
   const context = await browser.newContext({
     javaScriptEnabled: false,
@@ -53,11 +53,11 @@ test("Next entrega el portfolio de ejemplo sin JavaScript", async ({
     const page = await context.newPage();
     await page.goto("/ejemplo", { waitUntil: "domcontentloaded" });
     await expect(
-      page.getByRole("heading", { name: "Martina González", exact: true }),
+      page.getByRole("heading", { name: "NOVA TECH", exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", {
-        name: "Luz, diseño y un balcón para disfrutar",
+        name: "iPhone 15 Pro Max 256 GB · Titanio natural",
         exact: true,
       }),
     ).toBeVisible();
