@@ -8,7 +8,7 @@ import "../loading.css";
 export const metadata: Metadata = {
   metadataBase: new URL(webOrigin()),
   ...publicMetadata({
-    title: "Propi — Tu catálogo de tecnología en un solo link.",
+    title: "Cato — Tu catálogo de tecnología en un solo link.",
     description:
       "Creá un catálogo para vender iPhones, celulares y electrodomésticos. Mostrá precios y estado de cada producto y recibí consultas por WhatsApp.",
   }),

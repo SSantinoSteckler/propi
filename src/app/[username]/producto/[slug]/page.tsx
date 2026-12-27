@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { data, property: p } = await listing(params);
   if (!data || !p)
     return publicMetadata({
-      title: "Producto no disponible | Propi",
+      title: "Producto no disponible | Cato",
       noindex: true,
     });
   const a = data.profile;

@@ -2,7 +2,7 @@ import { CollectionView } from "@/screens/Catalog";
 import { demoProfile, demoProperties } from "@/lib/demo";
 import type { PublicCollection } from "@/types/domain";
 export const metadata = {
-  title: "Colección de ejemplo | Propi",
+  title: "Colección de ejemplo | Cato",
   robots: { index: false, follow: false },
 };
 export default function Page() {

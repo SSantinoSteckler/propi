@@ -7,9 +7,9 @@ import { BrandMark } from "./BrandMark";
 import { ProductsSkeleton } from "./Skeletons";
 export function Logo() {
   return (
-    <Link className="logo" href="/" aria-label="Propi, inicio">
+    <Link className="logo" href="/" aria-label="Cato, inicio">
       <BrandMark />
-      propi<span className="logo-dot">.</span>
+      cato<span className="logo-dot">.</span>
     </Link>
   );
 }

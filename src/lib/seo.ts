@@ -30,7 +30,7 @@ export function publicMetadata({
     openGraph: {
       type: "website",
       locale: "es_AR",
-      siteName: "Propi",
+      siteName: "Cato",
       title,
       description: description.slice(0, 180),
       url,

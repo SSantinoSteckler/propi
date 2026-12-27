@@ -153,7 +153,7 @@ export default function DashboardLayout({
         </header>
         <main className="dashboard-content"><div className="view-enter" key={pathname}>{children}</div></main>
         <footer className="dashboard-footer">
-          Tu trabajo tiene un lugar propio. <strong>propi.</strong>
+          Tu trabajo tiene un lugar propio. <strong>cato.</strong>
         </footer>
       </div>
     </div>

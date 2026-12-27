@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await getPublicPortfolio(username);
   if (!data)
     return publicMetadata({
-      title: "Catálogo no disponible | Propi",
+      title: "Catálogo no disponible | Cato",
       noindex: true,
     });
   const p = data.profile;

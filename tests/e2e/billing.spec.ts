@@ -1,7 +1,7 @@
 ﻿import { test, expect } from './fixtures';
 import type { Page } from '@playwright/test';
 import type { BillingStatus } from '../../src/lib/billing/types';
-const free:BillingStatus={catalog:{name:'Propi Premium',amount:14900,currency:'ARS'},available:true,entitlements:{plan:'free',premium:false,access_until:null},agreement:null,payments:[]};
+const free:BillingStatus={catalog:{name:'Cato Premium',amount:14900,currency:'ARS'},available:true,entitlements:{plan:'free',premium:false,access_until:null},agreement:null,payments:[]};
 // Network fixtures only in the browser test. Never authenticate or charge a real account.
 async function login(page:Page,state:()=>BillingStatus){
  const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';

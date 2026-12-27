@@ -1,6 +1,6 @@
 import ConsumerRequest from "@/features/consumer/ConsumerRequest";
 export const metadata = {
-  title: "Botón de baja de servicio | Propi",
+  title: "Botón de baja de servicio | Cato",
   alternates: { canonical: "/baja" },
 };
 export default function Page() {

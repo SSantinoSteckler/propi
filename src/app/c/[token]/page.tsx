@@ -9,8 +9,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await getPublicCollection(token);
   return publicMetadata({
     title: data
-      ? `${data.collection.name} | Propi`
-      : "Colección no disponible | Propi",
+      ? `${data.collection.name} | Cato`
+      : "Colección no disponible | Cato",
     description: data?.collection.description,
     noindex: true,
   });

@@ -1,6 +1,6 @@
 import Legal from "@/screens/Legal";
 export const metadata = {
-  title: "Privacidad | Propi",
+  title: "Privacidad | Cato",
   alternates: { canonical: "/privacidad" },
 };
 export default function Page() {

@@ -1,6 +1,6 @@
-# Propi
+# Cato
 
-Catálogos online para vendedores de iPhones, celulares, electrodomésticos y accesorios en Argentina. El vendedor carga productos, comparte su enlace y recibe consultas por WhatsApp. Mercado Pago cobra **solo la suscripción a Propi**; los productos no se cobran en la plataforma.
+Catálogos online para vendedores de iPhones, celulares, electrodomésticos y accesorios en Argentina. El vendedor carga productos, comparte su enlace y recibe consultas por WhatsApp. Mercado Pago cobra **solo la suscripción a Cato**; los productos no se cobran en la plataforma.
 
 Next.js 16, React 19, TypeScript, Supabase Auth/PostgreSQL/Storage y Mercado Pago para los planes Free/Premium.
 

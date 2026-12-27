@@ -45,6 +45,7 @@ export const reserved = [
   "demo",
   "admin",
   "propi",
+  "cato",
   "soporte",
   "ayuda",
   "contacto",

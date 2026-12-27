@@ -15,7 +15,7 @@ test.afterEach(async()=>{
  await rm(target,{recursive:true,force:true});
 });
 const state = async()=>JSON.parse(await readFile(join(folder,'state.json'),'utf8'));
-const existingPlan = (id='existing-plan') => ({id,collector_id:101,reason:'Propi Premium',status:'active',back_url:'https://propi.example/dashboard/billing/return',auto_recurring:{frequency:1,frequency_type:'months',transaction_amount:14900,currency_id:'ARS'}});
+const existingPlan = (id='existing-plan') => ({id,collector_id:101,reason:'Cato Premium',status:'active',back_url:'https://propi.example/dashboard/billing/return',auto_recurring:{frequency:1,frequency_type:'months',transaction_amount:14900,currency_id:'ARS'}});
 async function command(args:string[], isolated=true, extraEnv:Record<string,string>={}) {
  const env={...process.env,NEXT_PUBLIC_SUPABASE_URL:'https://billing-test.supabase.co',SUPABASE_SECRET_KEY:'test-secret-not-real',MERCADOPAGO_ACCESS_TOKEN:'test-token-not-real',NEXT_PUBLIC_SITE_URL:'https://propi.example',MERCADOPAGO_PRO_PLAN_ID:'',MERCADOPAGO_ENVIRONMENT:'production',MERCADOPAGO_SELLER_ID:'101',BILLING_PLAN_TEST_STATE:join(folder,'state.json'),...extraEnv};
  try {const result=await exec(process.execPath,['--import',pathToFileURL(resolve('tests/fixtures/billing-plan-provider.mjs')).href,resolve('scripts/billing-plan.mjs'),...args],{env,cwd:isolated?folder:process.cwd()});return {...result,code:0};}
@@ -24,7 +24,7 @@ async function command(args:string[], isolated=true, extraEnv:Record<string,stri
 test('vista previa del plan no hace llamadas externas ni revela el token',async()=>{
  const result=await command(['--dry-run']);expect(result.code).toBe(0);
  const preview=JSON.parse(result.stdout);expect(preview.externalRequests).toBe(0);expect(preview.accessTokenConfigured).toBe(true);
- expect(preview.request.body).toEqual({reason:'Propi Premium',auto_recurring:{frequency:1,frequency_type:'months',transaction_amount:14900,currency_id:'ARS'},back_url:'https://propi.example/dashboard/billing/return'});
+ expect(preview.request.body).toEqual({reason:'Cato Premium',auto_recurring:{frequency:1,frequency_type:'months',transaction_amount:14900,currency_id:'ARS'},back_url:'https://propi.example/dashboard/billing/return'});
  expect(result.stdout).not.toContain('test-token-not-real');expect(await state()).toEqual({});
 });
 test('crear repetidamente reutiliza el ID y validar sin opciones no escribe',async()=>{

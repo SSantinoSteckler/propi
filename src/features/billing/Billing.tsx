@@ -99,7 +99,7 @@ export default function Billing({ returning = false }: { returning?: boolean }) 
             <small>Hasta 1.000 productos publicados y 1.000 colecciones activas.</small>
             {!premium && !view?.priceConflict && <form onSubmit={subscribe}>
               <label>Email de tu cuenta de Mercado Pago<input name="payer_email" type="email" autoComplete="email" required maxLength={254} placeholder="El email con el que vas a pagar" disabled={busy || !view?.canCheckout} /></label>
-              <p className="form-note">Puede ser distinto del email con el que ingresás a Propi. No te pedimos datos de tarjeta.</p>
+              <p className="form-note">Puede ser distinto del email con el que ingresás a Cato. No te pedimos datos de tarjeta.</p>
               <Button type="submit" busy={busy} disabled={!view?.canCheckout}><CreditCard size={17} />Continuar con Mercado Pago<ExternalLink size={15} /></Button>
               <p className="form-note">Renovación automática mensual. Revisás y autorizás los cobros en Mercado Pago; podés cancelar la renovación desde acá.</p>
             </form>}

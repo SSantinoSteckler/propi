@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import PrivateArea from "@/components/PrivateArea";
 import DashboardLayout from "@/components/DashboardLayout";
 export const metadata: Metadata = {
-  title: "Tu espacio | Propi",
+  title: "Tu espacio | Cato",
   robots: { index: false, follow: false },
 };
 export default function Layout({ children }: { children: React.ReactNode }) {

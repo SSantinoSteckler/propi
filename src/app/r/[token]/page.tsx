@@ -1,6 +1,6 @@
 import { ReviewForm } from "@/features/reviews/Reviews";
 export const metadata = {
-  title: "Compartí tu experiencia | Propi",
+  title: "Compartí tu experiencia | Cato",
   robots: { index: false, follow: false },
 };
 export default function Page() {

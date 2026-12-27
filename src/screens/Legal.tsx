@@ -9,7 +9,7 @@ export default function Legal({ privacy = false }: { privacy?: boolean }) {
         Volver al inicio
       </Link>
       <span className="eyebrow">
-        INFORMACIÓN DE PROPI
+        INFORMACIÓN DE CATO
       </span>
       <h1>
         {privacy ? "Privacidad y datos personales" : "Condiciones de uso"}
@@ -68,7 +68,7 @@ export default function Legal({ privacy = false }: { privacy?: boolean }) {
             obligaciones de conservación aplicables.
           </p>
           <h2>Facturación</h2>
-          <p>Mercado Pago procesa la autorización y los pagos. Propi conserva
+          <p>Mercado Pago procesa la autorización y los pagos. Cato conserva
             identificadores de suscripción y cobros, importes, estados y fechas
             para gestionar el acceso. No recibe ni almacena datos de tarjeta.
             Para consultas sobre estos registros, podés escribirnos al email de
@@ -89,11 +89,11 @@ export default function Legal({ privacy = false }: { privacy?: boolean }) {
         <>
           <h2>Uso del servicio</h2>
           <p>
-            Propi permite crear catálogos de productos y recibir consultas por
+            Cato permite crear catálogos de productos y recibir consultas por
             WhatsApp. Cada vendedor es responsable de la exactitud de precios,
             stock, condición, batería, garantía y características que publique,
             y de contar con derechos para usar las fotos y descripciones.
-            Propi no cobra los productos ni interviene en la compraventa entre
+            Cato no cobra los productos ni interviene en la compraventa entre
             vendedor y comprador.
           </p>
           <h2>Contenido auténtico</h2>
@@ -102,7 +102,7 @@ export default function Legal({ privacy = false }: { privacy?: boolean }) {
             reseñas fabricadas. Los ejemplos están identificados como ficticios
             y no constituyen ofertas. Las reseñas negativas no se eliminan por
             decisión unilateral del vendedor. Los reportes requieren revisión y
-            resolución documentada de Propi.
+            resolución documentada de Cato.
           </p>
           <h2>Enlaces y disponibilidad</h2>
           <p>

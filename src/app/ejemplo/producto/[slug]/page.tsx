@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { ProductView } from "@/screens/Catalog";
 import { demoProfile, demoProperties } from "@/lib/demo";
 export const metadata = {
-  title: "Producto ficticio de ejemplo | Propi",
+  title: "Producto ficticio de ejemplo | Cato",
   robots: { index: false, follow: false },
 };
 export default async function Page({

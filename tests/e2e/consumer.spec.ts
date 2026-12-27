@@ -6,7 +6,7 @@ test("arrepentimiento y baja: se llega desde la portada, sin sesión, y muestran
   await page.getByRole("link", { name: "Botón de arrepentimiento" }).click();
   await expect(page).toHaveURL(/\/arrepentimiento$/);
   await page.getByLabel("Nombre y apellido").fill("Ana Prueba");
-  await page.getByLabel("Email de tu cuenta de Propi").fill("ana@example.com");
+  await page.getByLabel("Email de tu cuenta de Cato").fill("ana@example.com");
   await page.getByRole("button", { name: "Arrepentirme de la contratación" }).click();
   await expect(page.getByText("ARR-0123456789")).toBeVisible();
 });

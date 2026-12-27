@@ -55,7 +55,7 @@ export default function ConsumerRequest({ kind }: { kind: keyof typeof copy }) {
           <p>No hace falta que inicies sesión ni que expliques el motivo.</p>
           <form className="form-panel" onSubmit={submit}>
             <label>Nombre y apellido<input name="name" autoComplete="name" required minLength={2} maxLength={120} /></label>
-            <label>Email de tu cuenta de Propi<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
+            <label>Email de tu cuenta de Cato<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
             <label>Comentario (opcional)<textarea name="detail" rows={3} maxLength={600} /></label>
             {error && <p className="field-error" role="alert">{error}</p>}
             <Button type="submit" busy={busy}>{action}</Button>

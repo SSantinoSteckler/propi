@@ -34,8 +34,11 @@ test('checkout solamente admite HTTPS oficial de suscripciones',()=>{
  for(const url of ['http://www.mercadopago.com.ar/subscriptions/checkout','https://evil.test/subscriptions/checkout','https://www.mercadopago.com.ar.evil.test/subscriptions/checkout','https://user:secret@www.mercadopago.com.ar/subscriptions/checkout','https://www.mercadopago.com.ar/other']) expect(()=>checkoutUrl(url)).toThrow();
 });
 test('valida plan configurado, precio, vendedor, moneda y periodicidad',()=>{
- const plan:MPPlan={id:'plan',collector_id:101,status:'active',reason:'Propi Premium',back_url:'https://propi.example/dashboard/billing/return',auto_recurring:recurring};
+ const plan:MPPlan={id:'plan',collector_id:101,status:'active',reason:'Cato Premium',back_url:'https://propi.example/dashboard/billing/return',auto_recurring:recurring};
  expect(()=>validatePlan(plan,'101',plan.back_url)).not.toThrow();
+ // El plan conserva el nombre anterior en Mercado Pago hasta que se renombre allí.
+ expect(()=>validatePlan({...plan,reason:"Propi Premium"},"101",plan.back_url)).not.toThrow();
+ expect(()=>validatePlan({...plan,reason:"Otro plan"},"101",plan.back_url)).toThrow();
  for(const changed of [{...plan,collector_id:999},{...plan,back_url:'https://evil.test'},{...plan,auto_recurring:{...recurring,transaction_amount:1}},{...plan,auto_recurring:{...recurring,currency_id:'USD'}},{...plan,auto_recurring:{...recurring,free_trial:{frequency:1}}}]) expect(()=>validatePlan(changed,'101',plan.back_url)).toThrow();
 });
 test('rechaza correlación ajena y estados desconocidos',()=>{

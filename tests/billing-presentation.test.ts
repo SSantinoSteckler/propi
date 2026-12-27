@@ -3,7 +3,7 @@ import { billingPresentation } from '../src/lib/billing/presentation';
 import type { BillingStatus } from '../src/lib/billing/types';
 
 const free: BillingStatus = {
-  catalog: { name: 'Propi Premium', amount: 14900, currency: 'ARS' }, available: true,
+  catalog: { name: 'Cato Premium', amount: 14900, currency: 'ARS' }, available: true,
   entitlements: { plan: 'free', premium: false, access_until: null }, agreement: null, payments: [],
 };
 const pending: NonNullable<BillingStatus['agreement']> = {

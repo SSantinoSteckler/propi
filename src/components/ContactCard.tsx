@@ -4,7 +4,7 @@ import { SUPPORT_EMAIL } from "../lib/contact";
 export function ContactCard() {
   if (!SUPPORT_EMAIL) return null;
   return (
-    <section className="contact-card" aria-label="Contacto con Propi">
+    <section className="contact-card" aria-label="Contacto con Cato">
       <div>
         <span className="eyebrow">ESTAMOS DEL OTRO LADO</span>
         <h2>Hablemos.</h2>
